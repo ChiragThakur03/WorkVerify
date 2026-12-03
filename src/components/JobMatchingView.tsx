@@ -7,7 +7,6 @@ import {
   Upload,
   Check,
   AlertTriangle,
-  FolderGit2,
   SlidersHorizontal,
   X,
   Play,
@@ -53,13 +52,13 @@ interface JobMatchingViewProps {
 function getGuidanceTone(classification: ApplicationGuidanceClassification): string {
   switch (classification) {
     case 'Strong Evidence Match':
-      return 'text-[#0B4F4A] bg-[#EEF6F5] border-[#CBE0DD]';
+      return 'bg-[var(--color-success-paper)] text-[var(--color-success)] border-[var(--color-success)]';
     case 'Partial Evidence Match':
-      return 'text-[#188078] bg-[#EEF6F5] border-[#CBE0DD]';
+      return 'bg-[var(--color-paper-2)] text-[var(--color-accent)] border-[var(--color-accent)]';
     case 'Significant Evidence Gaps':
-      return 'text-[#92400E] bg-[#FBF7EE] border-[#F3E3C3]';
+      return 'bg-[var(--color-warn-paper)] text-[var(--color-ink)] border-[var(--color-ink)]';
     default:
-      return 'text-[#526362] bg-[#F2F5F4] border-[#E2E8E7]';
+      return 'bg-[var(--color-paper-2)] text-[var(--color-muted)] border-[var(--color-rule)]';
   }
 }
 
@@ -209,10 +208,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
     }
   };
 
-  const updateLocalOrSavedJdSkills = async (
-    nextReq: string[],
-    nextPref: string[]
-  ) => {
+  const updateLocalOrSavedJdSkills = async (nextReq: string[], nextPref: string[]) => {
     if (!activeReport) return;
     if (hasConnectedWorkspaceRepos && evaluatedReports.length === 0) {
       await onUpdateJobDescription(activeReport.jobDescription.id, {
@@ -270,76 +266,73 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
     await updateLocalOrSavedJdSkills(currentReq, nextPref);
   };
 
+  const resolvedUsername = (evaluatedUsername || user?.githubUsername || '')
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/^@/, '');
+
   return (
     <div className="space-y-8">
       {/* Header & Target GitHub Input */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-5">
+      <section className="wv-surface p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#0B4F4A]">
-              <span>Applicant Job Match &amp; Role Readiness</span>
-              {(evaluatedUsername || user?.githubUsername) && (
-                <>
-                  <span>·</span>
-                  <span>
-                    {(evaluatedUsername || user?.githubUsername || '')
-                      .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
-                      .replace(/^@/, '')}
-                  </span>
-                </>
-              )}
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted)]">
+              <span className="wv-badge-ink">Applicant Match</span>
+              {resolvedUsername && <span>@{resolvedUsername}</span>}
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#111919] mt-1">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">
               Compare GitHub Evidence Against Job Descriptions
             </h1>
           </div>
 
-          <div className="inline-flex items-center p-1 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg self-start">
+          <div className="inline-flex flex-wrap items-center gap-2 self-start">
             <button
               type="button"
               onClick={() => setActiveMode('readiness')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors inline-flex items-center gap-1.5 ${
-                activeMode === 'readiness'
-                  ? 'bg-[#0B4F4A] text-white'
-                  : 'text-[#526362] hover:text-[#111919]'
+              className={`wv-cell px-3.5 py-2 text-xs inline-flex items-center gap-1.5 ${
+                activeMode === 'readiness' ? 'wv-cell--active' : ''
               }`}
             >
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Job Readiness ({reports.length})</span>
+              <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="tabular-nums">Job Readiness ({reports.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveMode('roles')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors inline-flex items-center gap-1.5 ${
-                activeMode === 'roles'
-                  ? 'bg-[#0B4F4A] text-white'
-                  : 'text-[#526362] hover:text-[#111919]'
+              className={`wv-cell px-3.5 py-2 text-xs inline-flex items-center gap-1.5 ${
+                activeMode === 'roles' ? 'wv-cell--active' : ''
               }`}
             >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Best-Matching Roles ({roleRecommendations.length})</span>
+              <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="tabular-nums">
+                Best-Matching Roles ({roleRecommendations.length})
+              </span>
             </button>
           </div>
         </div>
 
         {/* Target URL Input Bar */}
-        <div className="pt-4 border-t border-[#E2E8E7] flex flex-col md:flex-row md:items-end gap-3">
-          <div className="flex-1">
+        <div className="pt-4 border-t-2 border-[var(--color-rule)] flex flex-col md:flex-row md:items-end gap-3">
+          <div className="flex-1 min-w-0">
             <label
               htmlFor="applicant-github-url"
-              className="block text-xs font-medium text-[#526362] mb-1.5"
+              className="block text-xs font-medium text-[var(--color-muted)] mb-1.5"
             >
               GitHub Profile or Repository URL to Evaluate
             </label>
             <div className="relative">
-              <Search className="w-4 h-4 text-[#526362] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search
+                className="w-4 h-4 text-[var(--color-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 id="applicant-github-url"
                 type="text"
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="https://github.com/username or https://github.com/owner/repository"
-                className="w-full pl-10 pr-3 py-2.5 text-sm font-mono bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                className="wv-input"
+                style={{ paddingLeft: '2.5rem' }}
               />
             </div>
           </div>
@@ -347,12 +340,12 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
             type="button"
             disabled={isEvaluatingUrl}
             onClick={() => void runLiveUrlApplicantEvaluation()}
-            className="px-5 py-2.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg inline-flex items-center gap-2 shrink-0"
+            className="wv-btn wv-btn--primary shrink-0"
           >
-            <Play className="w-3.5 h-3.5" />
+            <Play className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
               {isEvaluatingUrl
-                ? 'Analyzing GitHub Evidence...'
+                ? 'Analyzing GitHub Evidence…'
                 : 'Evaluate Against Job Descriptions'}
             </span>
           </button>
@@ -361,22 +354,22 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
         {evalError && (
           <div
             role="alert"
-            className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-center gap-2"
+            className="p-3.5 bg-[var(--color-error-paper)] border-2 border-[var(--color-error)] text-xs text-[var(--color-error)] flex items-center gap-2"
           >
-            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{evalError}</span>
           </div>
         )}
       </section>
 
-      {/* Best-Matching Roles Strip (Always visible when available or in Roles Mode) */}
+      {/* Best-Matching Roles View */}
       {activeMode === 'roles' ? (
-        <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-6">
+        <section className="wv-surface p-6 space-y-6">
           <div>
-            <h2 className="text-lg font-bold text-[#111919]">
+            <h2 className="text-lg font-extrabold text-[var(--color-ink)]">
               Recommended Engineering Role Categories
             </h2>
-            <p className="text-xs text-[#526362] mt-0.5">
+            <p className="text-xs text-[var(--color-muted)] mt-0.5">
               Ranked by verified source files and attributed commits across original repositories.
             </p>
           </div>
@@ -384,38 +377,40 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
           {roleRecommendations.length === 0 ? (
             <div className="py-8 text-center space-y-3">
               <EmptyInspectionIllustration />
-              <p className="text-xs text-[#526362]">
+              <p className="text-xs text-[var(--color-muted)]">
                 Enter a GitHub profile or repository URL above and click{' '}
-                <strong>Evaluate Against Job Descriptions</strong> to discover suitable roles.
+                <strong className="text-[var(--color-ink)]">
+                  Evaluate Against Job Descriptions
+                </strong>{' '}
+                to discover suitable roles.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#E2E8E7]">
+            <div className="divide-y-2 divide-[var(--color-rule)]">
               {roleRecommendations.map((role: RoleRecommendationItem, idx: number) => (
                 <div
                   key={role.roleId}
                   className="py-6 first:pt-2 last:pb-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
                 >
                   <div className="lg:col-span-4 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-mono">
-                      <span className="text-[#0B4F4A] font-semibold">#{idx + 1}</span>
-                      <span className="text-[#526362]">·</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="wv-badge-ink tabular-nums">#{idx + 1}</span>
                       <span
                         className={
                           role.fitClassification === 'Strong Fit'
-                            ? 'text-[#0B4F4A] font-semibold'
+                            ? 'font-extrabold text-[var(--color-success)]'
                             : role.fitClassification === 'Moderate Fit'
-                            ? 'text-[#188078]'
-                            : 'text-[#B45309]'
+                            ? 'font-semibold text-[var(--color-accent)]'
+                            : 'font-semibold text-[var(--color-muted)]'
                         }
                       >
                         {role.fitClassification}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-[#111919]">
+                    <h3 className="text-base font-extrabold text-[var(--color-ink)]">
                       {role.roleTitle}
                     </h3>
-                    <div className="pt-1 max-w-[200px]">
+                    <div className="pt-1 max-w-[220px]">
                       <EvidenceMeterBar
                         label="Role Fit"
                         score={role.alignmentScore}
@@ -432,19 +427,22 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                   </div>
 
                   <div className="lg:col-span-8 space-y-4 text-xs">
-                    <p className="text-[#263333] leading-relaxed">
+                    <p className="text-[var(--color-ink-2)] leading-relaxed">
                       {role.whyRecommended}
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E2E8E7]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--color-rule)]">
                       <div>
-                        <div className="font-semibold text-[#0B4F4A] mb-1.5">
+                        <div className="font-semibold text-[var(--color-success)] mb-1.5">
                           Supported Skills
                         </div>
-                        <ul className="space-y-1 text-[#263333]">
+                        <ul className="space-y-1 text-[var(--color-ink-2)]">
                           {role.wellSupportedRequirements.map((w) => (
                             <li key={w} className="flex items-center gap-1.5">
-                              <Check className="w-3.5 h-3.5 text-[#0B4F4A] shrink-0" />
+                              <Check
+                                className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0"
+                                aria-hidden="true"
+                              />
                               <span>{w}</span>
                             </li>
                           ))}
@@ -452,25 +450,28 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                       </div>
 
                       <div>
-                        <div className="font-semibold text-[#B45309] mb-1.5">
+                        <div className="font-semibold text-[var(--color-ink)] mb-1.5">
                           Important Gaps &amp; Next Action
                         </div>
                         {role.importantGaps.length > 0 ? (
-                          <ul className="space-y-1 text-[#526362]">
+                          <ul className="space-y-1 text-[var(--color-muted)]">
                             {role.importantGaps.map((g) => (
                               <li key={g} className="flex items-start gap-1.5">
-                                <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0 mt-0.5" />
+                                <AlertTriangle
+                                  className="w-3.5 h-3.5 text-[var(--color-ink)] shrink-0 mt-0.5"
+                                  aria-hidden="true"
+                                />
                                 <span>{g}</span>
                               </li>
                             ))}
                           </ul>
                         ) : (
-                          <div className="text-[#0B4F4A]">
+                          <div className="text-[var(--color-success)]">
                             All core skills for this role category are supported.
                           </div>
                         )}
                         {role.readinessImprovements[0] && (
-                          <p className="mt-2 text-[#263333] bg-[#FBF7EE] px-3 py-2 rounded-lg">
+                          <p className="mt-2 text-[var(--color-ink)] bg-[var(--color-warn-paper)] border border-[var(--color-rule)] px-3 py-2">
                             {role.readinessImprovements[0]}
                           </p>
                         )}
@@ -485,37 +486,34 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
       ) : (
         <div className="space-y-6">
           {/* Job Description Selector & Add JD Form */}
-          <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+          <section className="wv-surface p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#111919]">
+                <h2 className="text-base font-extrabold text-[var(--color-ink)]">
                   Compared Job Descriptions
                 </h2>
-                <p className="text-xs text-[#526362]">
+                <p className="text-xs text-[var(--color-muted)]">
                   Select a job description to inspect your match score, supported skills, and gaps.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddForm(!showAddForm)}
-                className="px-3.5 py-2 text-xs font-semibold text-[#0B4F4A] bg-[#EEF6F5] hover:bg-[#DDECE9] rounded-lg inline-flex items-center gap-1.5 shrink-0"
+                className="wv-btn wv-btn--compact shrink-0"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{showAddForm ? 'Close JD Form' : 'Add Job Description'}</span>
               </button>
             </div>
 
             {showAddForm && (
-              <form
-                onSubmit={handleCreateJd}
-                className="p-5 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl space-y-4"
-              >
+              <form onSubmit={handleCreateJd} className="wv-well p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-[#111919]">
+                  <div className="text-xs font-extrabold text-[var(--color-ink)]">
                     New Job Description
                   </div>
-                  <label className="text-xs font-semibold text-[#0B4F4A] hover:underline cursor-pointer inline-flex items-center gap-1">
-                    <Upload className="w-3.5 h-3.5" />
+                  <label className="text-xs font-semibold text-[var(--color-accent)] hover:underline cursor-pointer inline-flex items-center gap-1">
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Upload File (.txt / .md)</span>
                     <input
                       type="file"
@@ -529,7 +527,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                 <div>
                   <label
                     htmlFor="applicant-new-jd-title"
-                    className="block text-xs font-medium text-[#526362] mb-1"
+                    className="block text-xs font-medium text-[var(--color-muted)] mb-1"
                   >
                     Job Title (Optional)
                   </label>
@@ -539,14 +537,14 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                     value={newJdTitle}
                     onChange={(e) => setNewJdTitle(e.target.value)}
                     placeholder="e.g., Full-Stack Platform Engineer"
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5D4] rounded-lg"
+                    className="wv-input wv-input--compact"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="applicant-new-jd-text"
-                    className="block text-xs font-medium text-[#526362] mb-1"
+                    className="block text-xs font-medium text-[var(--color-muted)] mb-1"
                   >
                     Job Description Text
                   </label>
@@ -555,8 +553,9 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                     rows={4}
                     value={newJdText}
                     onChange={(e) => setNewJdText(e.target.value)}
-                    placeholder="Paste required qualifications, preferred skills, and responsibilities..."
-                    className="w-full p-3 text-xs bg-white border border-[#CBD5D4] rounded-lg"
+                    placeholder="Paste required qualifications, preferred skills, and responsibilities…"
+                    className="wv-input p-3 text-xs"
+                    style={{ minHeight: '96px' }}
                   />
                 </div>
 
@@ -564,16 +563,16 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowAddForm(false)}
-                    className="px-3 py-1.5 text-xs font-medium text-[#526362] bg-white border border-[#CBD5D4] rounded-lg"
+                    className="wv-btn wv-btn--compact"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingJd || !newJdText.trim()}
-                    className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg"
+                    className="wv-btn wv-btn--primary wv-btn--compact"
                   >
-                    {isSavingJd ? 'Comparing...' : 'Extract & Compare'}
+                    {isSavingJd ? 'Comparing…' : 'Extract & Compare'}
                   </button>
                 </div>
               </form>
@@ -582,9 +581,12 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
             {reports.length === 0 ? (
               <div className="py-8 text-center space-y-3">
                 <EmptyInspectionIllustration />
-                <p className="text-xs text-[#526362] max-w-md mx-auto">
+                <p className="text-xs text-[var(--color-muted)] max-w-md mx-auto">
                   Enter your public GitHub URL above and click{' '}
-                  <strong>Evaluate Against Job Descriptions</strong> to generate your readiness report.
+                  <strong className="text-[var(--color-ink)]">
+                    Evaluate Against Job Descriptions
+                  </strong>{' '}
+                  to generate your readiness report.
                 </p>
               </div>
             ) : (
@@ -592,47 +594,82 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                 {reports.map((rep, index) => {
                   const isSelected = activeReport?.jobDescription.id === rep.jobDescription.id;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={rep.jobDescription.id}
                       onClick={() => setSelectedJdId(rep.jobDescription.id)}
-                      className={`p-4 rounded-xl border cursor-pointer transition-colors flex flex-col justify-between space-y-3 ${
-                        isSelected
-                          ? 'bg-[#EEF6F5] border-[#0B4F4A]'
-                          : 'bg-white border-[#E2E8E7] hover:border-[#CBD5D4]'
+                      className={`wv-cell p-4 text-left flex flex-col justify-between space-y-3 ${
+                        isSelected ? 'wv-cell--active' : ''
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start justify-between gap-2 w-full">
                         <div>
-                          <div className="text-[11px] font-mono text-[#0B4F4A] font-semibold">
-                            Rank #{index + 1} · {rep.jobDescription.roleCategory}
+                          <div
+                            className={`text-xs font-medium tabular-nums ${
+                              isSelected
+                                ? 'text-[var(--color-plate-muted)]'
+                                : 'text-[var(--color-muted)]'
+                            }`}
+                          >
+                            Rank #{index + 1} / {rep.jobDescription.roleCategory}
                           </div>
-                          <h3 className="text-sm font-semibold text-[#111919] mt-0.5">
+                          <h3
+                            className={`text-sm font-extrabold mt-0.5 ${
+                              isSelected
+                                ? 'text-[var(--color-plate-ink)]'
+                                : 'text-[var(--color-ink)]'
+                            }`}
+                          >
                             {rep.jobDescription.title}
                           </h3>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-base font-bold font-mono tabular-nums text-[#0B4F4A]">
+                          <span
+                            className={`text-base font-extrabold tabular-nums ${
+                              isSelected
+                                ? 'text-[var(--color-accent-2)]'
+                                : 'text-[var(--color-accent)]'
+                            }`}
+                          >
                             {rep.matchScore}%
                           </span>
                           {reports.length > 1 && !usingLiveUrlEvaluation && (
-                            <button
-                              type="button"
+                            <span
+                              role="button"
+                              tabIndex={0}
                               aria-label={`Delete ${rep.jobDescription.title}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 void onDeleteJobDescription(rep.jobDescription.id);
                               }}
-                              className="p-1 text-[#526362] hover:text-[#B91C1C]"
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  void onDeleteJobDescription(rep.jobDescription.id);
+                                }
+                              }}
+                              className={`p-1 ${
+                                isSelected
+                                  ? 'text-[var(--color-plate-muted)] hover:text-[var(--color-plate-ink)]'
+                                  : 'text-[var(--color-muted)] hover:text-[var(--color-error)]'
+                              }`}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-[#526362] pt-2 border-t border-[#E2E8E7]">
+                      <div
+                        className={`flex items-center justify-between text-xs pt-2 border-t w-full ${
+                          isSelected
+                            ? 'border-[var(--color-plate-rule)] text-[var(--color-plate-muted)]'
+                            : 'border-[var(--color-rule)] text-[var(--color-muted)]'
+                        }`}
+                      >
                         <span>{rep.guidanceClassification}</span>
-                        <span className="font-mono">
+                        <span className="tabular-nums">
                           {
                             rep.strongestMatchingAreas.filter(
                               (r) => r.requirementType === 'Required'
@@ -641,7 +678,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                           /{rep.jobDescription.requiredSkills.length} required supported
                         </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -650,22 +687,22 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
 
           {/* Active Job Description Visual Comparison & Prioritized Findings */}
           {activeReport && (
-            <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-8">
+            <section className="wv-surface p-6 space-y-8">
               {/* Top Visual Match Header + Best-Matching Role Highlight */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#E2E8E7]">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b-2 border-[var(--color-rule)]">
                 <div className="space-y-2 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
                     <span
-                      className={`px-2.5 py-0.5 font-semibold border rounded-md ${getGuidanceTone(
+                      className={`px-2.5 py-0.5 font-semibold border-2 ${getGuidanceTone(
                         activeReport.guidanceClassification
                       )}`}
                     >
                       {activeReport.guidanceClassification}
                     </span>
                     {roleRecommendations[0] && (
-                      <span className="text-[#526362]">
+                      <span className="text-[var(--color-muted)]">
                         Best-Matching Role:{' '}
-                        <strong className="text-[#111919]">
+                        <strong className="text-[var(--color-ink)] tabular-nums">
                           {roleRecommendations[0].roleTitle} (
                           {roleRecommendations[0].alignmentScore}%)
                         </strong>
@@ -673,10 +710,10 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                     )}
                   </div>
 
-                  <h2 className="text-xl font-bold text-[#111919]">
+                  <h2 className="text-xl font-extrabold text-[var(--color-ink)]">
                     {activeReport.jobDescription.title}
                   </h2>
-                  <p className="text-xs text-[#526362] leading-relaxed">
+                  <p className="text-xs text-[var(--color-ink-2)] leading-relaxed">
                     {activeReport.guidanceExplanation}
                   </p>
 
@@ -684,9 +721,9 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowEditRequirements(!showEditRequirements)}
-                      className="text-xs font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1.5"
+                      className="text-xs font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1.5"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>
                         {showEditRequirements
                           ? 'Hide Skill Editor'
@@ -696,22 +733,19 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                   </div>
                 </div>
 
-                {/* Circular Visual Match Score Ring + Coverage Donut + Sub-scores */}
-                <div className="flex flex-col sm:flex-row items-center gap-6 shrink-0 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-4">
+                {/* Signage Score Plate + Coverage Bar + Sub-scores */}
+                <div className="wv-well p-4 flex flex-col sm:flex-row items-center gap-6 shrink-0">
                   <div className="flex items-center gap-5">
-                    <MatchScoreRing
-                      score={activeReport.matchScore}
-                      label="JD Match"
-                      customColor={activeReport.matchScore >= 70 ? '#0B4F4A' : activeReport.matchScore >= 45 ? '#D97706' : '#526362'}
-                    />
-                    <RequirementCoverageDonut
-                      strongCount={activeReport.strongestMatchingAreas.length}
-                      partialCount={activeReport.partialMatches.length}
-                      missingCount={activeReport.gapsToAddress.length}
-                      size={90}
-                      title="Met"
-                      showLegend={false}
-                    />
+                    <MatchScoreRing score={activeReport.matchScore} label="JD Match" />
+                    <div className="w-36">
+                      <RequirementCoverageDonut
+                        strongCount={activeReport.strongestMatchingAreas.length}
+                        partialCount={activeReport.partialMatches.length}
+                        missingCount={activeReport.gapsToAddress.length}
+                        title="Met"
+                        showLegend={false}
+                      />
+                    </div>
                   </div>
                   <div className="space-y-2 w-44 text-xs">
                     <EvidenceMeterBar
@@ -741,7 +775,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
 
               {/* Visual Tech Stack Breakdown */}
               {activeReport.requirementEvaluations.length > 0 && (
-                <div className="p-4 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl">
+                <div className="wv-well p-4">
                   <TechStackDistributionBar
                     items={activeReport.requirementEvaluations.map((r) => ({
                       name: r.skillName,
@@ -754,24 +788,25 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
 
               {/* Optional Interactive Skill Requirement Editor */}
               {showEditRequirements && (
-                <div className="p-4 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                <div className="wv-well p-4 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                   <div>
-                    <div className="font-semibold text-[#111919] mb-2">
+                    <div className="font-extrabold text-[var(--color-ink)] mb-2 tabular-nums">
                       Required Skills ({activeReport.jobDescription.requiredSkills.length})
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {activeReport.jobDescription.requiredSkills.map((sk) => (
                         <span
                           key={sk}
-                          className="px-2 py-1 bg-white border border-[#CBD5D4] rounded-md inline-flex items-center gap-1.5"
+                          className="px-2 py-1 bg-[var(--color-paper-3)] border border-[var(--color-ink)] inline-flex items-center gap-1.5"
                         >
-                          {sk}
+                          <span>{sk}</span>
                           <button
                             type="button"
+                            aria-label={`Remove required skill ${sk}`}
                             onClick={() => void handleRemoveRequiredSkillFromActive(sk)}
-                            className="text-[#526362] hover:text-[#B91C1C]"
+                            className="text-[var(--color-muted)] hover:text-[var(--color-error)]"
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-3 h-3" aria-hidden="true" />
                           </button>
                         </span>
                       ))}
@@ -780,9 +815,9 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                       <select
                         value={skillToAddReq}
                         onChange={(e) => setSkillToAddReq(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-white border border-[#CBD5D4] rounded-md"
+                        className="wv-input wv-input--compact flex-1"
                       >
-                        <option value="">+ Add required skill...</option>
+                        <option value="">+ Add required skill…</option>
                         {supportedCatalog.map((c) => (
                           <option key={c.name} value={c.name}>
                             {c.name}
@@ -792,7 +827,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleAddRequiredSkillToActive()}
-                        className="px-3 py-1.5 font-semibold bg-[#0B4F4A] text-white rounded-md"
+                        className="wv-btn wv-btn--primary wv-btn--compact shrink-0"
                       >
                         Add
                       </button>
@@ -800,22 +835,23 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                   </div>
 
                   <div>
-                    <div className="font-semibold text-[#111919] mb-2">
+                    <div className="font-extrabold text-[var(--color-ink)] mb-2 tabular-nums">
                       Preferred Skills ({activeReport.jobDescription.preferredSkills.length})
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {activeReport.jobDescription.preferredSkills.map((sk) => (
                         <span
                           key={sk}
-                          className="px-2 py-1 bg-white border border-[#E2E8E7] rounded-md inline-flex items-center gap-1.5"
+                          className="px-2 py-1 bg-[var(--color-paper-3)] border border-[var(--color-rule)] inline-flex items-center gap-1.5"
                         >
-                          {sk}
+                          <span>{sk}</span>
                           <button
                             type="button"
+                            aria-label={`Remove preferred skill ${sk}`}
                             onClick={() => void handleRemovePreferredSkillFromActive(sk)}
-                            className="text-[#526362] hover:text-[#B91C1C]"
+                            className="text-[var(--color-muted)] hover:text-[var(--color-error)]"
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-3 h-3" aria-hidden="true" />
                           </button>
                         </span>
                       ))}
@@ -824,9 +860,9 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                       <select
                         value={skillToAddPref}
                         onChange={(e) => setSkillToAddPref(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-white border border-[#CBD5D4] rounded-md"
+                        className="wv-input wv-input--compact flex-1"
                       >
-                        <option value="">+ Add preferred skill...</option>
+                        <option value="">+ Add preferred skill…</option>
                         {supportedCatalog.map((c) => (
                           <option key={c.name} value={c.name}>
                             {c.name}
@@ -836,7 +872,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleAddPreferredSkillToActive()}
-                        className="px-3 py-1.5 font-semibold bg-[#263333] text-white rounded-md"
+                        className="wv-btn wv-btn--compact shrink-0"
                       >
                         Add
                       </button>
@@ -845,38 +881,38 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                 </div>
               )}
 
-              {/* Prioritized 3-Column Open Layout: Strongest Supported Skills, Important Gaps, Recommended Next Actions */}
+              {/* Prioritized 3-Column Open Layout */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* 1. Strongest Supported Skills */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E8E7]">
-                    <h3 className="text-sm font-semibold text-[#0B4F4A]">
+                  <div className="flex items-center justify-between pb-2 border-b-2 border-[var(--color-ink)]">
+                    <h3 className="text-sm font-extrabold text-[var(--color-success)]">
                       Strongest Supported Skills
                     </h3>
-                    <span className="text-xs font-mono text-[#0B4F4A]">
+                    <span className="text-xs font-semibold tabular-nums text-[var(--color-success)]">
                       {activeReport.strongestMatchingAreas.length}
                     </span>
                   </div>
 
                   {activeReport.strongestMatchingAreas.length === 0 ? (
-                    <p className="text-xs text-[#526362]">
+                    <p className="text-xs text-[var(--color-muted)]">
                       No requirements currently reach strong multi-signal evidence.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E2E8E7]">
+                    <div className="divide-y divide-[var(--color-rule)]">
                       {activeReport.strongestMatchingAreas.map((item) => (
                         <div
                           key={`${item.requirementType}_${item.skillName}`}
                           className="py-3 space-y-1.5"
                         >
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-[#111919]">
+                          <div className="flex items-center justify-between text-xs gap-2">
+                            <span className="font-semibold text-[var(--color-ink)]">
                               {item.skillName}{' '}
-                              <span className="font-normal text-[#526362]">
+                              <span className="font-normal text-[var(--color-muted)]">
                                 ({item.requirementType})
                               </span>
                             </span>
-                            <span className="font-mono font-semibold text-[#0B4F4A]">
+                            <span className="font-semibold tabular-nums text-[var(--color-success)]">
                               {item.skillEvidenceScore}/100
                             </span>
                           </div>
@@ -886,7 +922,7 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                             tone="teal"
                             showValue={false}
                           />
-                          <p className="text-[11px] text-[#526362]">{item.explanation}</p>
+                          <p className="text-xs text-[var(--color-muted)]">{item.explanation}</p>
                         </div>
                       ))}
                     </div>
@@ -895,40 +931,38 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
 
                 {/* 2. Important Gaps & Partial Signals */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E8E7]">
-                    <h3 className="text-sm font-semibold text-[#B45309]">
+                  <div className="flex items-center justify-between pb-2 border-b-2 border-[var(--color-ink)]">
+                    <h3 className="text-sm font-extrabold text-[var(--color-ink)]">
                       Important Gaps &amp; Partial Signals
                     </h3>
-                    <span className="text-xs font-mono text-[#B45309]">
+                    <span className="text-xs font-semibold tabular-nums text-[var(--color-ink)]">
                       {activeReport.partialMatches.length + activeReport.gapsToAddress.length}
                     </span>
                   </div>
 
                   {activeReport.partialMatches.length === 0 &&
                   activeReport.gapsToAddress.length === 0 ? (
-                    <p className="text-xs text-[#0B4F4A]">
+                    <p className="text-xs text-[var(--color-success)]">
                       All required and preferred skills have strong supporting evidence.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E2E8E7]">
+                    <div className="divide-y divide-[var(--color-rule)]">
                       {[...activeReport.partialMatches, ...activeReport.gapsToAddress].map(
                         (item) => (
                           <div
                             key={`${item.requirementType}_${item.skillName}`}
                             className="py-3 space-y-1"
                           >
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-semibold text-[#111919]">
+                            <div className="flex items-center justify-between text-xs gap-2">
+                              <span className="font-semibold text-[var(--color-ink)]">
                                 {item.skillName}{' '}
-                                <span className="font-normal text-[#526362]">
+                                <span className="font-normal text-[var(--color-muted)]">
                                   ({item.requirementType})
                                 </span>
                               </span>
-                              <span className="text-[11px] font-medium text-[#B45309]">
-                                {item.evidenceState}
-                              </span>
+                              <span className="wv-badge-amber">{item.evidenceState}</span>
                             </div>
-                            <p className="text-[11px] text-[#526362]">{item.explanation}</p>
+                            <p className="text-xs text-[var(--color-muted)]">{item.explanation}</p>
                           </div>
                         )
                       )}
@@ -938,11 +972,11 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
 
                 {/* 3. Recommended Next Actions */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E8E7]">
-                    <h3 className="text-sm font-semibold text-[#111919]">
+                  <div className="flex items-center justify-between pb-2 border-b-2 border-[var(--color-ink)]">
+                    <h3 className="text-sm font-extrabold text-[var(--color-ink)]">
                       Recommended Next Actions
                     </h3>
-                    <span className="text-xs font-mono text-[#526362]">
+                    <span className="text-xs font-semibold tabular-nums text-[var(--color-muted)]">
                       {activeReport.recommendedNextSteps.length}
                     </span>
                   </div>
@@ -951,15 +985,15 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                     {activeReport.recommendedNextSteps.map((step, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 bg-[#FBF7EE] border border-[#F3E3C3] rounded-xl space-y-1 text-xs"
+                        className="p-3.5 bg-[var(--color-warn-paper)] border-2 border-[var(--color-ink)] space-y-1 text-xs"
                       >
-                        <div className="font-semibold text-[#92400E]">
+                        <div className="font-extrabold text-[var(--color-ink)]">
                           {step.targetArea}
                         </div>
-                        <p className="font-medium text-[#111919] leading-relaxed">
+                        <p className="font-medium text-[var(--color-ink)] leading-relaxed">
                           {step.action}
                         </p>
-                        <p className="text-[11px] text-[#526362]">{step.rationale}</p>
+                        <p className="text-xs text-[var(--color-ink-2)]">{step.rationale}</p>
                       </div>
                     ))}
                   </div>
@@ -967,13 +1001,13 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
               </div>
 
               {/* Progressive Disclosure for Full Requirement-by-Requirement Table */}
-              <div className="pt-4 border-t border-[#E2E8E7]">
+              <div className="pt-4 border-t-2 border-[var(--color-rule)]">
                 <button
                   type="button"
                   onClick={() =>
                     setShowFullRequirementTable(!showFullRequirementTable)
                   }
-                  className="text-xs font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1.5"
+                  className="text-xs font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1.5"
                 >
                   <span>
                     {showFullRequirementTable
@@ -981,17 +1015,17 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                       : `View All ${activeReport.requirementEvaluations.length} Requirement Evaluations & Source Links`}
                   </span>
                   {showFullRequirementTable ? (
-                    <ChevronUp className="w-4 h-4" />
+                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-4 h-4" />
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
 
                 {showFullRequirementTable && (
-                  <div className="mt-4 overflow-x-auto border border-[#E2E8E7] rounded-xl">
-                    <table className="w-full text-left border-collapse text-xs">
+                  <div className="mt-4 overflow-x-auto border-2 border-[var(--color-ink)]">
+                    <table className="wv-table w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#E2E8E7] bg-[#F8F9F8] text-[11px] font-semibold text-[#526362]">
+                        <tr className="bg-[var(--color-paper-2)]">
                           <th className="py-3 px-4">Requirement</th>
                           <th className="py-3 px-3">Type</th>
                           <th className="py-3 px-3">Evidence State</th>
@@ -999,32 +1033,32 @@ export const JobMatchingView: React.FC<JobMatchingViewProps> = ({
                           <th className="py-3 px-4">Supporting Repositories</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E8E7]">
+                      <tbody>
                         {activeReport.requirementEvaluations.map((req) => (
                           <tr key={`${req.requirementType}_${req.skillName}`}>
-                            <td className="py-3 px-4 font-semibold text-[#111919]">
+                            <td className="py-3 px-4 font-semibold text-[var(--color-ink)]">
                               {req.skillName}
                             </td>
-                            <td className="py-3 px-3 text-[#526362]">
+                            <td className="py-3 px-3 text-[var(--color-muted)]">
                               {req.requirementType}
                             </td>
                             <td className="py-3 px-3">
                               <span
                                 className={
                                   req.evidenceState === 'Strong supporting evidence'
-                                    ? 'text-[#0B4F4A] font-semibold'
+                                    ? 'font-semibold text-[var(--color-success)]'
                                     : req.evidenceState === 'Partial supporting evidence'
-                                    ? 'text-[#B45309] font-medium'
-                                    : 'text-[#526362]'
+                                    ? 'font-semibold text-[var(--color-accent)]'
+                                    : 'text-[var(--color-muted)]'
                                 }
                               >
                                 {req.evidenceState}
                               </span>
                             </td>
-                            <td className="py-3 px-3 font-mono tabular-nums text-[#111919]">
+                            <td className="py-3 px-3 tabular-nums text-[var(--color-ink)]">
                               {req.skillEvidenceScore}/100
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] text-[#526362]">
+                            <td className="py-3 px-4 text-xs text-[var(--color-muted)]">
                               {req.supportingRepos.length > 0
                                 ? req.supportingRepos
                                     .map(

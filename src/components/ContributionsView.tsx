@@ -95,7 +95,7 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
       'Feature Development': 0,
       'Bug Fixing': 0,
       'Testing & Quality': 0,
-      'Documentation': 0,
+      Documentation: 0,
       'Maintenance & Config': 0,
     };
     for (const c of allCommits) {
@@ -119,77 +119,68 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header & Step 6 Methodology Disclosure */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6">
-        <div className="pb-6 border-b border-slate-200">
-          <h1 className="text-xl font-bold text-slate-900">
-            Contribution &amp; Commit Attribution Analysis
+      <section className="wv-surface p-6 space-y-6">
+        <div className="pb-5 border-b-2 border-ink space-y-1.5">
+          <h1 className="text-xl font-extrabold text-ink">
+            Contribution and commit attribution analysis
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-            Evaluates commit authorship, file-level code modifications, work classification, and temporal continuity for <span className="font-mono font-medium text-slate-900">@{githubUsername}</span>. Raw commit counts are never used as a direct proxy for skill—many tiny 1–2 line edits do not inflate evidence scores.
+          <p className="text-xs text-muted max-w-3xl leading-relaxed">
+            Evaluates commit authorship, file-level changes, work types, and temporal span for{' '}
+            <strong className="text-ink">@{githubUsername}</strong>. Many tiny edits never inflate scores.
           </p>
         </div>
 
-        {/* Work Category Distribution */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-5 border-2 border-ink divide-y sm:divide-y-0 sm:divide-x-2 divide-ink bg-paper-3">
           {WORK_CATEGORIES.map((cat) => {
             const count = categoryTotals[cat] || 0;
             const pct = totalAttributed > 0 ? Math.round((count / totalAttributed) * 100) : 0;
             return (
-              <div key={cat} className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
-                <div className="text-xs font-medium text-slate-600">{cat}</div>
-                <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-xl font-bold font-mono tabular-nums text-slate-900">
-                    {count}
-                  </span>
-                  <span className="text-xs font-mono tabular-nums text-slate-500">{pct}%</span>
+              <div key={cat} className="p-4">
+                <div className="text-xs text-muted">{cat}</div>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="text-xl font-extrabold num text-ink">{count}</span>
+                  <span className="text-xs num text-muted">{pct}%</span>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-4 pt-4 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-          <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
-          <span>
-            Out of <strong className="font-mono tabular-nums text-slate-900">{allCommits.length}</strong> sampled commits across repositories,{' '}
-            <strong className="font-mono tabular-nums text-slate-900">{totalAttributed}</strong> are attributable to <span className="font-mono">@{githubUsername}</span>, and{' '}
-            <strong className="font-mono tabular-nums text-emerald-700">{totalSubstantive}</strong> qualify as substantive code changes (modifying non-vendor source files with &ge;8 lines changed outside pure documentation).
+        <div className="wv-plate p-4 flex items-start gap-2.5 text-xs">
+          <Info className="w-4 h-4 text-accent-2 shrink-0 mt-0.5" aria-hidden="true" />
+          <span className="text-plate-ink">
+            Out of <strong className="wv-plate-figure">{allCommits.length}</strong> sampled commits,{' '}
+            <strong className="wv-plate-figure">{totalAttributed}</strong> belong to @{githubUsername}, and{' '}
+            <strong className="wv-plate-figure">{totalSubstantive}</strong> are substantive source edits (8+ lines outside docs).
           </span>
         </div>
       </section>
 
-      {/* Pull Requests Evidence Section */}
       {allPullRequests.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl p-6">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-            <GitPullRequest className="w-4 h-4 text-slate-700" aria-hidden="true" />
-            <span>Verified Pull Request Activity ({allPullRequests.length})</span>
+        <section className="wv-surface p-6 space-y-4">
+          <h2 className="text-base font-extrabold text-ink flex items-center gap-2">
+            <GitPullRequest className="w-4 h-4 text-accent" aria-hidden="true" />
+            <span>Verified pull request activity ({allPullRequests.length})</span>
           </h2>
-          <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg text-xs">
+          <div className="divide-y divide-rule border-2 border-ink text-xs">
             {allPullRequests.map((pr) => (
               <div
                 key={`${pr.repoName}_${pr.number}`}
                 className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
-                <div>
-                  <a
-                    href={pr.htmlUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-slate-900 hover:underline inline-flex items-center gap-1.5"
-                  >
-                    <span className="font-mono">
-                      {pr.repoName} #{pr.number}
-                    </span>
-                    <span>— {pr.title}</span>
-                    <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-                <div className="font-mono tabular-nums text-slate-500 shrink-0">
-                  <span>State: {pr.state.toUpperCase()}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{pr.createdAt.slice(0, 10)}</span>
+                <a
+                  href={pr.htmlUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-extrabold text-ink hover:text-accent hover:underline inline-flex items-center gap-1.5"
+                >
+                  <span>
+                    {pr.repoName} #{pr.number}: {pr.title}
+                  </span>
+                  <ExternalLink className="w-3 h-3 text-muted shrink-0" aria-hidden="true" />
+                </a>
+                <div className="num text-muted shrink-0">
+                  State: {pr.state} | {pr.createdAt.slice(0, 10)}
                 </div>
               </div>
             ))}
@@ -197,30 +188,29 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
         </section>
       )}
 
-      {/* Commit Ledger & Filter Bar */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+      <section className="wv-surface overflow-hidden">
+        <div className="p-4 border-b-2 border-ink bg-paper-2 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="inline-flex border-2 border-ink divide-x-2 divide-ink overflow-x-auto">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-plate text-plate-ink font-extrabold'
+                  : 'bg-paper-3 text-ink font-medium hover:bg-paper'
               }`}
             >
-              All Categories ({allCommits.length})
+              All ({allCommits.length})
             </button>
             {WORK_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-plate text-plate-ink font-extrabold'
+                    : 'bg-paper-3 text-ink font-medium hover:bg-paper'
                 }`}
               >
                 {cat}
@@ -228,88 +218,82 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
             ))}
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none shrink-0">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer select-none shrink-0">
             <input
               type="checkbox"
               checked={onlySubstantive}
               onChange={(e) => setOnlySubstantive(e.target.checked)}
-              className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+              className="w-4 h-4 accent-accent"
             />
-            <span>Substantive source commits only (&ge;8 lines, non-docs)</span>
+            <span>Substantive commits only (8+ lines, non-docs)</span>
           </label>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full w-table wv-table text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
-                <th className="py-3 px-4">Commit &amp; Message</th>
+              <tr className="bg-paper-2 text-xs">
+                <th className="py-3 px-4">Commit and message</th>
                 <th className="py-3 px-3">Repository</th>
                 <th className="py-3 px-3">Attribution</th>
-                <th className="py-3 px-3">Work Classification</th>
-                <th className="py-3 px-3 text-right">Delta (Lines)</th>
+                <th className="py-3 px-3">Classification</th>
+                <th className="py-3 px-3 text-right">Delta</th>
                 <th className="py-3 px-4 text-right">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-xs">
+            <tbody className="text-xs">
               {filteredCommits.map((commit) => (
-                <tr key={`${commit.repoName}_${commit.sha}`} className="hover:bg-slate-50">
+                <tr key={`${commit.repoName}_${commit.sha}`} className="hover:bg-paper">
                   <td className="py-3.5 px-4 max-w-md">
                     <div className="flex items-center gap-2">
-                      <GitCommit className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                      <GitCommit className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
                       <a
                         href={commit.htmlUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono font-semibold text-slate-900 hover:underline inline-flex items-center gap-1"
+                        className="font-extrabold text-accent hover:underline inline-flex items-center gap-1"
                       >
                         <span>{commit.sha.slice(0, 7)}</span>
-                        <ExternalLink className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                        <ExternalLink className="w-3 h-3 text-muted" aria-hidden="true" />
                       </a>
-                      <span className="text-slate-800 font-medium truncate">
+                      <span className="text-ink font-medium truncate">
                         {commit.message}
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-500 font-mono truncate">
+                    <div className="mt-1 text-xs text-muted truncate">
                       Files: {commit.meaningfulFilesChanged.join(', ') || 'No non-vendor source files'}
                     </div>
                   </td>
-                  <td className="py-3.5 px-3 font-mono text-slate-700 whitespace-nowrap">
+                  <td className="py-3.5 px-3 text-ink whitespace-nowrap">
                     {commit.repoName}
-                    {commit.isFork && (
-                      <span className="text-amber-700 text-[11px]"> (Fork)</span>
-                    )}
+                    {commit.isFork && <span className="text-muted"> (fork)</span>}
                   </td>
                   <td className="py-3.5 px-3 whitespace-nowrap">
                     {commit.isCandidateAttributed ? (
-                      <span className="text-emerald-700 font-medium">
-                        Candidate (@{commit.authorLogin})
-                      </span>
+                      <span className="wv-badge-accent">Candidate (@{commit.authorLogin})</span>
                     ) : (
-                      <span className="text-amber-700 font-medium">
-                        Upstream (@{commit.authorLogin})
-                      </span>
+                      <span className="wv-badge-amber">Upstream (@{commit.authorLogin})</span>
                     )}
                   </td>
-                  <td className="py-3.5 px-3 text-slate-700 whitespace-nowrap">
+                  <td className="py-3.5 px-3 text-ink whitespace-nowrap">
                     <span>{commit.workCategory}</span>
                     {!commit.isSubstantiveChange && commit.isCandidateAttributed && (
-                      <span className="text-slate-400 text-[11px]"> · Minor edit</span>
+                      <span className="text-muted"> | minor</span>
                     )}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
-                    <span className="text-emerald-700">+{commit.additions}</span>{' '}
-                    <span className="text-slate-400">/</span>{' '}
-                    <span className="text-rose-700">-{commit.deletions}</span>
+                  <td className="py-3.5 px-3 text-right num whitespace-nowrap">
+                    <span className="text-success font-extrabold">+{commit.additions}</span>{' '}
+                    <span className="text-muted">/</span>{' '}
+                    <span className="text-error font-extrabold">-{commit.deletions}</span>
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right num text-muted whitespace-nowrap">
                     {commit.date.slice(0, 10)}
                   </td>
                 </tr>
               ))}
               {filteredCommits.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 px-4 text-center text-xs text-slate-500">
+                  <td colSpan={6} className="py-8 px-4 text-center text-xs text-muted">
                     No commits match the selected category filter.
                   </td>
                 </tr>

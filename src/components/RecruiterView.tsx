@@ -63,44 +63,43 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Step 10: Publication & Recruiter Access Governance Banner */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6">
+      <section className="wv-surface p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-ink">
               {user.isPublicProfile ? (
                 <>
-                  <Share2 className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                  <span>Public Shareable Recruiter Profile Active</span>
+                  <Share2 className="w-4 h-4 text-accent" aria-hidden="true" />
+                  <span>Public shareable recruiter profile active</span>
                 </>
               ) : (
                 <>
-                  <Lock className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-                  <span>Profile Currently Private (Hidden from External Recruiters)</span>
+                  <Lock className="w-4 h-4 text-ink" aria-hidden="true" />
+                  <span>Profile currently private</span>
                 </>
               )}
             </div>
-            <p className="mt-1 text-xs text-slate-600 max-w-2xl">
-              By default, WorkVerify profiles remain private. When you publish your profile, recruiters with your link can inspect your claimed skills, supporting repository links, and evidence limitations.
+            <p className="text-xs text-muted max-w-2xl leading-relaxed">
+              Profiles start private. When published, hiring teams with your URL can inspect verified skills, repository links, and evidence boundaries.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {user.isPublicProfile && (
               <button
                 type="button"
                 onClick={handleCopyShareUrl}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="wv-btn wv-btn--compact"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                    <span>Copied Recruiter URL</span>
+                    <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                    <span>Copied URL</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Copy Shareable Link</span>
+                    <span>Copy share link</span>
                   </>
                 )}
               </button>
@@ -110,86 +109,74 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
               type="button"
               disabled={isToggling}
               onClick={handleVisibilityToggle}
-              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                user.isPublicProfile
-                  ? 'bg-slate-200 text-slate-900 hover:bg-slate-300'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
+              className={`wv-btn wv-btn--compact ${
+                user.isPublicProfile ? '' : 'wv-btn--primary'
               }`}
             >
-              {user.isPublicProfile ? 'Make Profile Private' : 'Publish Shareable Profile'}
+              {user.isPublicProfile ? 'Make profile private' : 'Publish shareable profile'}
             </button>
           </div>
         </div>
       </section>
 
-      {/* Step 11: Recruiter Verification Dossier */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-slate-200">
-          <div>
-            <div className="text-xs font-medium text-slate-500">
-              WorkVerify Technical Evidence Dossier · Recruiter Review Mode
-            </div>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">{user.fullName}</h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+      <section className="wv-surface p-6 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b-2 border-ink">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-extrabold text-ink">{user.fullName}</h1>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
               <span>{user.roleTitle}</span>
-              <span aria-hidden="true">·</span>
+              <span>|</span>
               {user.githubUsername ? (
                 <a
                   href={user.githubProfileUrl || `https://github.com/${user.githubUsername}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono font-semibold text-slate-900 hover:underline inline-flex items-center gap-1"
+                  className="font-extrabold text-accent hover:underline inline-flex items-center gap-1"
                 >
                   <span>github.com/{user.githubUsername}</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </a>
               ) : (
-                <span>No GitHub Connected</span>
+                <span>No GitHub connected</span>
               )}
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
-                Assessment Date:{' '}
-                {user.lastAnalyzedAt ? user.lastAnalyzedAt.slice(0, 10) : 'Not Assessed'}
+              <span>|</span>
+              <span className="num">
+                Assessed: {user.lastAnalyzedAt ? user.lastAnalyzedAt.slice(0, 10) : 'Not assessed'}
               </span>
             </div>
-            {user.bio && <p className="mt-2.5 text-sm text-slate-700 max-w-3xl">{user.bio}</p>}
+            {user.bio && <p className="text-sm text-ink-2 max-w-3xl">{user.bio}</p>}
           </div>
 
-          <div className="grid grid-cols-3 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs shrink-0">
-            <div>
-              <div className="text-slate-500">Original Repos</div>
-              <div className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-900">
-                {originalRepos.length}
-              </div>
+          <div className="grid grid-cols-3 border-2 border-ink divide-x-2 divide-ink wv-plate shrink-0 text-xs">
+            <div className="p-4">
+              <div className="text-plate-muted">Original repos</div>
+              <div className="mt-1 text-xl wv-plate-figure">{originalRepos.length}</div>
             </div>
-            <div>
-              <div className="text-slate-500">Forks Isolated</div>
-              <div className="mt-1 text-lg font-bold font-mono tabular-nums text-amber-700">
-                {forkedRepos.length}
-              </div>
+            <div className="p-4">
+              <div className="text-plate-muted">Forks isolated</div>
+              <div className="mt-1 text-xl wv-plate-figure">{forkedRepos.length}</div>
             </div>
-            <div>
-              <div className="text-slate-500">Substantive Commits</div>
-              <div className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-900">
+            <div className="p-4">
+              <div className="text-plate-muted">Substantive commits</div>
+              <div className="mt-1 text-xl wv-plate-figure">
                 {originalRepos.reduce((acc, r) => acc + r.substantiveAttributedCommits, 0)}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Filter Bar for Recruiter Inspection */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-slate-900">
-            Claimed Skills vs. Verifiable Repository Evidence
+          <h2 className="text-base font-extrabold text-ink">
+            Claimed skills vs. verifiable repository evidence
           </h2>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+          <div className="inline-flex border-2 border-ink divide-x-2 divide-ink self-start overflow-x-auto">
             <button
               type="button"
               onClick={() => setBandFilter('all')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                 bandFilter === 'all'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-plate text-plate-ink font-extrabold'
+                  : 'bg-paper-3 text-ink font-medium hover:bg-paper-2'
               }`}
             >
               All ({user.skillAssessments.length})
@@ -197,76 +184,66 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
             <button
               type="button"
               onClick={() => setBandFilter('claimed')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                 bandFilter === 'claimed'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-plate text-plate-ink font-extrabold'
+                  : 'bg-paper-3 text-ink font-medium hover:bg-paper-2'
               }`}
             >
-              Candidate Claimed ({user.claimedSkills.length})
+              Claimed ({user.claimedSkills.length})
             </button>
             <button
               type="button"
               onClick={() => setBandFilter('strong')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                 bandFilter === 'strong'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-plate text-plate-ink font-extrabold'
+                  : 'bg-paper-3 text-ink font-medium hover:bg-paper-2'
               }`}
             >
-              Strong / Moderate
+              Strong / moderate
             </button>
             <button
               type="button"
               onClick={() => setBandFilter('gaps')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                 bandFilter === 'gaps'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-plate text-plate-ink font-extrabold'
+                  : 'bg-paper-3 text-ink font-medium hover:bg-paper-2'
               }`}
             >
-              Weak / Uncorroborated Claims
+              Weak / uncorroborated
             </button>
           </div>
         </div>
 
-        {/* Detailed Skill Cards for Recruiter Review */}
-        <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl">
+        <div className="divide-y-2 divide-ink border-2 border-ink">
           {filteredSkills.map((skill) => (
-            <div key={skill.skillName} className="p-5 space-y-3">
+            <div key={skill.skillName} className="p-5 space-y-3 bg-paper-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-slate-900">
-                      {skill.skillName}
-                    </span>
-                    <span className="text-xs text-slate-400" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="text-xs text-slate-600">
-                      {skill.claimedByUser ? 'Candidate Claimed' : 'System Detected (Unclaimed)'}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-base font-extrabold text-ink">{skill.skillName}</span>
+                  <span className="text-xs text-muted">
+                    | {skill.claimedByUser ? 'Candidate claimed' : 'System detected'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-4 text-xs">
                   {renderBandIndicator(skill.evidenceBand)}
-                  <span className="font-mono tabular-nums font-semibold text-slate-700">
-                    Evidence Score: {skill.evidenceScore}/100
+                  <span className="num font-extrabold text-ink">
+                    Score: {skill.evidenceScore}/100
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs pt-1">
                 <div>
-                  <div className="font-semibold text-slate-800 mb-1">
-                    What WorkVerify Established:
-                  </div>
+                  <div className="font-extrabold text-ink mb-1">Established signals</div>
                   {skill.positiveSignals.length > 0 ? (
-                    <ul className="space-y-1 text-slate-600">
+                    <ul className="space-y-1 text-ink-2 list-none m-0 p-0">
                       {skill.positiveSignals.map((sig, i) => (
                         <li key={i} className="flex items-start gap-1.5">
                           <CheckCircle2
-                            className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"
+                            className="w-3.5 h-3.5 text-success shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>{sig}</span>
@@ -274,22 +251,20 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-slate-500">
+                    <p className="text-muted">
                       No substantive candidate-attributed source evidence established in original repositories.
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <div className="font-semibold text-slate-800 mb-1">
-                    Missing Evidence &amp; Verification Boundaries:
-                  </div>
+                  <div className="font-extrabold text-ink mb-1">Missing evidence and boundaries</div>
                   {skill.missingOrWeakSignals.length > 0 ? (
-                    <ul className="space-y-1 text-rose-700">
+                    <ul className="space-y-1 text-error list-none m-0 p-0">
                       {skill.missingOrWeakSignals.map((sig, i) => (
                         <li key={i} className="flex items-start gap-1.5">
                           <AlertTriangle
-                            className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5"
+                            className="w-3.5 h-3.5 text-error shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>{sig}</span>
@@ -297,29 +272,28 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-slate-600">
-                      Corroborated across repository manifests, non-vendor source files, and attributed commit history.
+                    <p className="text-muted">
+                      Corroborated across repository manifests, source files, and attributed commit history.
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Direct Repository & Commit Proof Links */}
-              <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
-                <span className="font-medium text-slate-700">Inspect Source Links:</span>
+              <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
+                <span className="font-extrabold text-ink">Source proof:</span>
                 {skill.supportingRepos.map((r) => (
                   <a
                     key={r.fullName}
                     href={r.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-slate-900 hover:underline inline-flex items-center gap-1"
+                    className="text-accent font-medium hover:underline inline-flex items-center gap-1"
                   >
                     <span>
                       {r.repoName}
-                      {r.isFork ? ' (Fork)' : ''}
+                      {r.isFork ? ' (fork)' : ''}
                     </span>
-                    <ExternalLink className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 ))}
                 {skill.supportingCommits.slice(0, 3).map((c) => (
@@ -328,10 +302,10 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
                     href={c.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-slate-600 hover:text-slate-900 hover:underline inline-flex items-center gap-1"
+                    className="text-ink-2 hover:text-accent hover:underline inline-flex items-center gap-1"
                   >
                     <span>commit:{c.shortSha}</span>
-                    <ExternalLink className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 ))}
               </div>
@@ -339,27 +313,26 @@ export const RecruiterView: React.FC<RecruiterViewProps> = ({
           ))}
         </div>
 
-        {/* Section 8: Mandatory Disclosure — What WorkVerify Does Not Guarantee */}
-        <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-            <ShieldAlert className="w-4 h-4 text-slate-700" aria-hidden="true" />
-            <span>What WorkVerify Establishes vs. What It Does Not Guarantee</span>
+        <div className="wv-well p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-ink">
+            <ShieldAlert className="w-4 h-4 text-ink" aria-hidden="true" />
+            <span>Verification scope and limitations</span>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            WorkVerify connects claimed technical skills to observable, deterministic signals in public GitHub repositories. However, public GitHub data alone cannot conclusively prove or disprove a developer&apos;s engineering competence:
+          <p className="text-xs text-muted leading-relaxed">
+            WorkVerify connects claimed technical skills to public GitHub signals. Public data cannot measure private enterprise code or internal team workflows.
           </p>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-muted pt-1 list-none m-0 p-0">
             <li>
-              • <strong>Attribution &amp; Shared Repos:</strong> Git commit author metadata can be configured locally; shared team repositories or pair-programming sessions may under-represent or over-represent individual authorship.
+              <strong>Attribution and shared repos:</strong> Local git author config can vary in pair-programming sessions.
             </li>
             <li>
-              • <strong>Private Enterprise Work:</strong> Code written inside private corporate GitHub organizations, GitLab instances, or internal monorepos is not visible in a public-scope assessment.
+              <strong>Private enterprise work:</strong> Internal company repositories are excluded from public inspection.
             </li>
             <li>
-              • <strong>Evidence Strength &ne; Expertise Percentage:</strong> A score of 85/100 means strong multi-repository public evidence was found—not that the candidate knows &ldquo;85% of React.&rdquo;
+              <strong>Evidence strength is not proficiency %:</strong> Score 85/100 means strong multi-repo code evidence, not “85% mastery”.
             </li>
             <li>
-              • <strong>Human Review Required:</strong> WorkVerify is designed to make technical screening structured and explainable, never to automate hiring rejections.
+              <strong>Human judgment stays central:</strong> Designed to structure technical interviews, never automate rejections.
             </li>
           </ul>
         </div>

@@ -1,26 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ShieldCheck,
-  AlertTriangle,
-  ArrowRight,
-  Search,
-  Lock,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Terminal,
-  Users,
-  Sparkles,
-  FileCheck2,
-  Filter,
-  Target,
-} from 'lucide-react';
-import {
-  HeroEvidenceIllustration,
-  PipelineFlowIllustration,
-  EvidenceMeterBar,
-  MatchScoreRing,
-} from './VisualAssets';
+import { HeroEvidenceIllustration } from './VisualAssets';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import { AppTheme } from '../lib/themeManager';
 
@@ -31,6 +10,25 @@ interface LandingPageViewProps {
   onToggleTheme: () => void;
 }
 
+const FAQS = [
+  {
+    q: 'How does WorkVerify score a GitHub URL?',
+    a: 'Five weighted signals combine per skill: package manifests (15), non-vendor source files (25), authored commit patches (30), multi-repo spread (15), and active date span (15).',
+  },
+  {
+    q: 'What happens to forked repositories and lockfiles?',
+    a: 'Forks stay isolated from candidate ownership totals unless commits match the target author. Lockfiles, node_modules, build artifacts, and minified bundles are stripped before analysis.',
+  },
+  {
+    q: 'Can recruiters inspect a developer without an account?',
+    a: 'Yes. The public URL inspector runs on any public GitHub profile or repository URL immediately, and developers decide later whether to publish a workspace profile.',
+  },
+  {
+    q: 'Does WorkVerify measure private company repositories?',
+    a: 'Public URLs inspect only public GitHub trees and commit metadata. Signed-in developers can connect OAuth selectively and disconnect or delete local records anytime.',
+  },
+];
+
 export const LandingPageView: React.FC<LandingPageViewProps> = ({
   onNavigate,
   onAnalyzeUrl,
@@ -38,19 +36,30 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
   onToggleTheme,
 }) => {
   const [heroUrl, setHeroUrl] = useState('');
+  const [urlError, setUrlError] = useState('');
+  const [perspectiveTab, setPerspectiveTab] = useState<'developer' | 'recruiter'>('developer');
+  const [activeTourStage, setActiveTourStage] = useState<0 | 1 | 2>(0);
   const [showBoundaries, setShowBoundaries] = useState(false);
 
   const handleHeroSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = heroUrl.trim();
-    if (onAnalyzeUrl && cleaned) {
+    if (!cleaned) {
+      setUrlError('Enter a public GitHub profile or repository link first.');
+      return;
+    }
+    setUrlError('');
+    if (onAnalyzeUrl) {
       onAnalyzeUrl(cleaned);
     } else {
       onNavigate('/analyze');
     }
   };
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, sectionId: string) => {
+  const scrollToSection = (
+    e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+    sectionId: string
+  ) => {
     e.preventDefault();
     const target = document.getElementById(sectionId);
     if (target) {
@@ -59,612 +68,542 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
     }
   };
 
+  const tourStages = [
+    {
+      num: '01',
+      title: 'Isolate authored code',
+      summary: 'Filters out forked boilerplate, lockfiles, and single-line spam edits.',
+      metricLabel: 'Exclusion filter',
+      metricValue: 'Locks & forks isolated',
+      detailLine: 'package-lock.json, yarn.lock, /dist trees omitted',
+    },
+    {
+      num: '02',
+      title: 'Attribute real commits',
+      summary: 'Matches git commit author metadata directly against repository files.',
+      metricLabel: 'Authorship check',
+      metricValue: 'Commit email + diff size',
+      detailLine: 'Separates core builders from fork maintainers',
+    },
+    {
+      num: '03',
+      title: 'Match job criteria',
+      summary: 'Scores required and preferred stack skills across non-forked projects.',
+      metricLabel: 'Scoring split',
+      metricValue: '60 req + 15 pref + 25 depth',
+      detailLine: 'Generates targeted technical interview prompts',
+    },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9F8] text-[#111919] transition-colors">
-      {/* Unified Marketing Header — Cohesive Theme + Smooth Scroll Links + Theme Toggle */}
-      <header className="sticky top-0 z-30 bg-[#F8F9F8]/95 backdrop-blur-xs border-b border-[#E2E8E7] px-4 sm:px-8 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#111919] shrink-0"
-          >
-            <span className="w-6 h-6 rounded-md bg-[#0B4F4A] text-white inline-flex items-center justify-center font-mono text-xs font-semibold">
-              W
-            </span>
-            <span>WorkVerify</span>
-          </a>
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-plate text-plate-ink border-2 border-ink font-extrabold text-xs"
+      >
+        Skip to content
+      </a>
 
-          <nav
-            aria-label="Marketing Navigation"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#526362]"
-          >
+      {/* Floating Pill Nav (drawn nav shape) */}
+      <header className="sticky top-0 z-30 py-4">
+        <div className="container">
+          <div className="flex items-center justify-between gap-4 px-5 py-2.5 bg-paper-3 border-2 border-ink rounded-full">
             <a
-              href="#how-it-works"
-              onClick={(e) => scrollToSection(e, 'how-it-works')}
-              className="hover:text-[#0B4F4A] transition-colors cursor-pointer"
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
+              aria-label="WorkVerify home"
+              className="flex items-center gap-2.5 text-base font-extrabold text-ink whitespace-nowrap shrink-0 no-underline"
             >
-              How It Works
+              <span className="w-7 h-7 bg-plate text-plate-ink inline-flex items-center justify-center font-extrabold text-xs">
+                W
+              </span>
+              <span>WorkVerify</span>
             </a>
-            <a
-              href="#who-it-is-for"
-              onClick={(e) => scrollToSection(e, 'who-it-is-for')}
-              className="hover:text-[#0B4F4A] transition-colors cursor-pointer"
-            >
-              For Developers &amp; Hiring Teams
-            </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('/analyze')}
-              className="hover:text-[#0B4F4A] transition-colors"
-            >
-              Public URL Inspector
-            </button>
-          </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-            <button
-              type="button"
-              onClick={() => onNavigate('/login')}
-              className="px-3.5 py-2 text-xs font-semibold text-[#111919] bg-white border border-[#CBD5D4] hover:bg-[#F2F5F4] rounded-lg transition-colors"
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-6 text-xs font-medium text-ink-2"
             >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/signup')}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors"
-            >
-              Get Started
-            </button>
+              <a
+                href="#who-it-is-for"
+                onClick={(e) => scrollToSection(e, 'who-it-is-for')}
+                className="hover:text-accent no-underline whitespace-nowrap shrink-0"
+              >
+                Who it serves
+              </a>
+              <a
+                href="#how-it-works"
+                onClick={(e) => scrollToSection(e, 'how-it-works')}
+                className="hover:text-accent no-underline whitespace-nowrap shrink-0"
+              >
+                How it works
+              </a>
+              <button
+                type="button"
+                onClick={() => onNavigate('/analyze')}
+                className="hover:text-accent whitespace-nowrap shrink-0 cursor-pointer bg-transparent border-0 p-0 text-inherit"
+              >
+                Public inspector
+              </button>
+            </nav>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggleButton theme={theme} onToggle={onToggleTheme} compact />
+              <button
+                type="button"
+                onClick={() => onNavigate('/login')}
+                className="wv-btn wv-btn--compact whitespace-nowrap"
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/signup')}
+                className="wv-btn wv-btn--compact whitespace-nowrap"
+              >
+                Start free
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Main Marketing Content — Single Unified Theme From Top to Bottom */}
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="max-w-7xl w-full mx-auto px-4 sm:px-8 pt-12 pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#0B4F4A] bg-[#EEF6F5] border border-[#CBE0DD] px-3 py-1 rounded-md">
-                <span className="w-2 h-2 rounded-full bg-[#D97706]" />
-                <span>Real-Work Skill Verification</span>
-              </div>
+      <main id="main" className="flex-1">
+        {/* 1. Counter Hero (visible within 1280x800, 7 words h1, 12 words lead) */}
+        <section className="py-10 sm:py-16 border-b-2 border-ink">
+          <div className="container">
+            <div className="wv-hero-split">
+              <div className="space-y-6">
+                <h1 className="text-ink">
+                  Proof of real software work.
+                </h1>
 
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#111919] leading-[1.1]">
-                Verify software skills through real GitHub work.
-              </h1>
+                <p className="lead text-ink-2">
+                  Verify developer skills directly from GitHub repositories, authored commits, and manifests.
+                </p>
 
-              <p className="text-base sm:text-lg text-[#526362] leading-relaxed max-w-xl">
-                Resumes only show what people claim. WorkVerify checks real GitHub projects to prove what skills a developer actually used—making it easy for developers to stand out and hiring teams to hire with confidence.
-              </p>
-
-              {/* Quick Visual Value Chips */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[#263333]">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#E2E8E7]">
-                  <Check className="w-3.5 h-3.5 text-[#0B4F4A]" />
-                  <span>Checks Real Projects</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#E2E8E7]">
-                  <Check className="w-3.5 h-3.5 text-[#0B4F4A]" />
-                  <span>Filters Out Copied Code</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#E2E8E7]">
-                  <Check className="w-3.5 h-3.5 text-[#0B4F4A]" />
-                  <span>Instant Job Match Score</span>
-                </span>
-              </div>
-
-              {/* Primary Conversion CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/signup')}
-                  className="px-5 py-3 text-sm font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors inline-flex items-center gap-2"
-                >
-                  <span>Get Started Free</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/login')}
-                  className="px-5 py-3 text-sm font-semibold text-[#111919] bg-white hover:bg-[#F2F5F4] border border-[#CBD5D4] rounded-lg transition-colors"
-                >
-                  Sign In to Workspace
-                </button>
-              </div>
-
-              {/* Instant Public GitHub URL Inspection Bar (No Login Required) */}
-              <div className="pt-4 border-t border-[#E2E8E7]">
-                <form onSubmit={handleHeroSubmit} className="space-y-2">
+                <form onSubmit={handleHeroSubmit} noValidate className="space-y-2 max-w-xl pt-1">
                   <label
                     htmlFor="landing-public-url-input"
-                    className="block text-xs font-mono text-[#526362]"
+                    className="block text-xs font-medium text-muted"
                   >
-                    Try it right now—paste any public GitHub profile or project link:
+                    Inspect any public GitHub repository or profile URL
                   </label>
-                  <div className="flex flex-col sm:flex-row gap-2.5 p-1.5 bg-white border border-[#CBD5D4] rounded-xl focus-within:border-[#0B4F4A]">
-                    <div className="relative flex-1 flex items-center">
-                      <Search className="w-4 h-4 text-[#526362] ml-3 shrink-0" />
-                      <input
-                        id="landing-public-url-input"
-                        type="text"
-                        aria-label="GitHub profile or repository URL"
-                        value={heroUrl}
-                        onChange={(e) => setHeroUrl(e.target.value)}
-                        placeholder="github.com/owner/repo or github.com/username"
-                        className="w-full px-3 py-2 text-sm font-mono text-[#111919] placeholder:text-[#526362] bg-transparent focus:outline-none"
-                      />
-                    </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="landing-public-url-input"
+                      name="githubUrl"
+                      type="text"
+                      value={heroUrl}
+                      onChange={(e) => setHeroUrl(e.target.value)}
+                      onInput={() => urlError && setUrlError('')}
+                      placeholder="https://github.com/owner/repo"
+                      aria-invalid={Boolean(urlError)}
+                      aria-describedby="hero-url-help"
+                      className="wv-input flex-1"
+                    />
                     <button
                       type="submit"
-                      className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+                      className="wv-btn wv-btn--primary shrink-0"
                     >
-                      <span>Inspect Public URL</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      Inspect URL
                     </button>
                   </div>
-                </form>
-              </div>
-            </div>
-
-            {/* Right Column: Clean 2D Product & Evidence Illustration */}
-            <div className="lg:col-span-6 bg-white text-[#111919] p-4 sm:p-6 rounded-2xl border border-[#E2E8E7]">
-              <HeroEvidenceIllustration />
-            </div>
-          </div>
-        </section>
-
-        {/* Adaptive Experience Overview & How It Works */}
-        <div className="border-t border-[#E2E8E7]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-20 space-y-20">
-            {/* Section 1: For Developers & Hiring Teams (Visual Cards + Short Points) */}
-            <section id="who-it-is-for" className="scroll-mt-24 space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-[#0B4F4A]">
-                    For Developers &amp; Hiring Teams
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111919] mt-1">
-                    One platform, two visual workspaces
-                  </h2>
-                </div>
-                <p className="text-base sm:text-lg text-[#526362] leading-relaxed max-w-md">
-                  Pick your role at sign-up to get tools built for your exact goal.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Card A: Developers & Job Seekers */}
-                <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#0B4F4A] bg-[#EEF6F5] px-3 py-1 rounded-md">
-                        <Terminal className="w-3.5 h-3.5" />
-                        <span>For Developers &amp; Students</span>
-                      </div>
-                      <span className="text-xs font-mono text-[#526362]">
-                        Skill Proof &amp; Job Fit
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#111919] leading-snug">
-                      Show proof of your skills, not just a resume list.
-                    </h3>
-
-                    {/* Visual Mini-Preview Inside Developer Card */}
-                    <div className="bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-5 space-y-3.5">
-                      <div className="flex items-center justify-between text-sm sm:text-base">
-                        <span className="font-semibold text-[#111919]">
-                          Your Verified Skill Snapshot
-                        </span>
-                        <span className="font-mono text-xs text-[#0B4F4A] bg-[#EEF6F5] px-2.5 py-0.5 rounded">
-                          3 Skills Checked
-                        </span>
-                      </div>
-                      <div className="space-y-3">
-                        <EvidenceMeterBar
-                          score={92}
-                          label="React & Frontend (4 real projects)"
-                          tone="teal"
-                        />
-                        <EvidenceMeterBar
-                          score={84}
-                          label="Node.js & APIs (3 real projects)"
-                          tone="muted"
-                        />
-                        <EvidenceMeterBar
-                          score={45}
-                          label="Docker (Needs 1 more project)"
-                          tone="amber"
-                        />
-                      </div>
-                    </div>
-
-                    {/* 3 Short, Easy-to-Read Points (Matching Hero Font Size) */}
-                    <div className="grid grid-cols-1 gap-3 text-base sm:text-lg leading-relaxed">
-                      <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#F8F9F8] border border-[#E2E8E7]">
-                        <span className="w-7 h-7 rounded-md bg-[#EEF6F5] text-[#0B4F4A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                          <Check className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <strong className="text-[#111919]">See Your Strongest Skills:</strong>{' '}
-                          <span className="text-[#526362]">
-                            Know which skills your GitHub projects clearly prove.
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#F8F9F8] border border-[#E2E8E7]">
-                        <span className="w-7 h-7 rounded-md bg-[#EEF6F5] text-[#0B4F4A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                          <Target className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <strong className="text-[#111919]">Match With Any Job:</strong>{' '}
-                          <span className="text-[#526362]">
-                            Paste a job description to see your match % and missing skills.
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#F8F9F8] border border-[#E2E8E7]">
-                        <span className="w-7 h-7 rounded-md bg-[#EEF6F5] text-[#0B4F4A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                          <Lock className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <strong className="text-[#111919]">Private Until You Share:</strong>{' '}
-                          <span className="text-[#526362]">
-                            Your profile stays private until you share your verified link.
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#E2E8E7] flex items-center justify-between">
-                    <span className="text-sm sm:text-base text-[#526362]">
-                      Free for developers &amp; job seekers
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/signup')}
-                      className="text-sm sm:text-base font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1.5"
-                    >
-                      <span>Start as Developer</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Card B: Recruiters & Hiring Teams */}
-                <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#92400E] bg-[#FBF7EE] px-3 py-1 rounded-md">
-                        <Users className="w-3.5 h-3.5 text-[#D97706]" />
-                        <span>For Hiring Teams &amp; Recruiters</span>
-                      </div>
-                      <span className="text-xs font-mono text-[#526362]">
-                        Fast Candidate Check
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#111919] leading-snug">
-                      Check candidate skills in seconds—no coding required.
-                    </h3>
-
-                    {/* Visual Mini-Preview Inside Recruiter Card */}
-                    <div className="bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-5 flex items-center gap-4">
-                      <MatchScoreRing score={86} size={76} label="FIT" />
-                      <div className="flex-1 space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm sm:text-base font-bold text-[#111919]">
-                            Candidate Match Report
-                          </span>
-                          <span className="text-xs font-mono font-semibold text-[#0B4F4A] bg-[#EEF6F5] px-2.5 py-0.5 rounded">
-                            Strong Fit
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
-                          <span className="px-2.5 py-1 rounded bg-white border border-[#E2E8E7] text-[#111919]">
-                            ✓ 94% Own Code
-                          </span>
-                          <span className="px-2.5 py-1 rounded bg-white border border-[#E2E8E7] text-[#111919]">
-                            ✓ 5/6 Job Skills Matched
-                          </span>
-                          <span className="px-2.5 py-1 rounded bg-[#FBF7EE] border border-[#F3E3C3] text-[#92400E]">
-                            3 Interview Questions Ready
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 3 Short, Easy-to-Read Points (Matching Hero Font Size) */}
-                    <div className="grid grid-cols-1 gap-3 text-base sm:text-lg leading-relaxed">
-                      <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#F8F9F8] border border-[#E2E8E7]">
-                        <span className="w-7 h-7 rounded-md bg-[#EEF6F5] text-[#0B4F4A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                          <FileCheck2 className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <strong className="text-[#111919]">Real Work vs. Resume Claims:</strong>{' '}
-                          <span className="text-[#526362]">
-                            Instantly see if a candidate actually built projects with the skills you need.
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#F8F9F8] border border-[#E2E8E7]">
-                        <span className="w-7 h-7 rounded-md bg-[#EEF6F5] text-[#0B4F4A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                          <Filter className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <strong className="text-[#111919]">Spots Copied Projects:</strong>{' '}
-                          <span className="text-[#526362]">
-                            Separates original work from copied templates automatically.
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#F8F9F8] border border-[#E2E8E7]">
-                        <span className="w-7 h-7 rounded-md bg-[#EEF6F5] text-[#0B4F4A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                          <Sparkles className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <strong className="text-[#111919]">Ready Interview Questions:</strong>{' '}
-                          <span className="text-[#526362]">
-                            Gives you simple questions to ask based on the candidate’s real projects.
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#E2E8E7] flex items-center justify-between">
-                    <span className="text-sm sm:text-base text-[#526362]">
-                      Save &amp; compare multiple candidates
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/signup')}
-                      className="text-sm sm:text-base font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1.5"
-                    >
-                      <span>Start as Recruiter</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 2: How It Works (Visual Flow + 3 Simple Visual Cards with Hero Font Size) */}
-            <section
-              id="how-it-works"
-              className="scroll-mt-24 bg-[#EEF6F5] border border-[#CBE0DD] rounded-2xl p-6 sm:p-10 space-y-6"
-            >
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-[#0B4F4A]">
-                    How It Works
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#111919] mt-1">
-                    From a GitHub link to a clear skill report in 4 simple steps
-                  </h2>
-                </div>
-                <span className="text-sm font-mono text-[#0B4F4A]">
-                  No Setup · Real Code Proof · Plain English Report
-                </span>
-              </div>
-
-              <div className="bg-white border border-[#E2E8E7] rounded-xl p-4 sm:p-6">
-                <PipelineFlowIllustration />
-              </div>
-
-              {/* 3 Visual Highlight Boxes With Hero Paragraph Font Size (text-base sm:text-lg) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
-                <div className="bg-white border border-[#E2E8E7] rounded-xl p-5 sm:p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-lg font-bold text-[#0B4F4A]">
-                      1. Smart Filtering
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded bg-[#EEF6F5] text-[#0B4F4A] font-mono text-xs whitespace-nowrap shrink-0">
-                      No Noise
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
-                    <span className="px-2.5 py-1 rounded bg-[#F8F9F8] border border-[#E2E8E7] text-[#111919]">
-                      ✓ Real Project Files
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B]">
-                      ✕ Auto-Generated Files
-                    </span>
-                  </div>
-                  <p className="text-base sm:text-lg text-[#526362] leading-relaxed">
-                    Ignores downloaded folders and templates so only real work counts.
-                  </p>
-                </div>
-
-                <div className="bg-white border border-[#E2E8E7] rounded-xl p-5 sm:p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-lg font-bold text-[#0B4F4A]">
-                      2. Real Ownership Check
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded bg-[#EEF6F5] text-[#0B4F4A] font-mono text-xs whitespace-nowrap shrink-0">
-                      Anti-Copy
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
-                    <span className="px-2.5 py-1 rounded bg-[#F8F9F8] border border-[#E2E8E7] text-[#111919]">
-                      ✓ Written by User
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-[#FBF7EE] border border-[#F3E3C3] text-[#92400E]">
-                      ✕ Copied Forks Flagged
-                    </span>
-                  </div>
-                  <p className="text-base sm:text-lg text-[#526362] leading-relaxed">
-                    Checks code history to confirm the person actually wrote the code themselves.
-                  </p>
-                </div>
-
-                <div className="bg-white border border-[#E2E8E7] rounded-xl p-5 sm:p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-lg font-bold text-[#0B4F4A]">
-                      3. Easy Skill Rating
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded bg-[#EEF6F5] text-[#0B4F4A] font-mono text-xs whitespace-nowrap shrink-0">
-                      Clickable Proof
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
-                    <span className="px-2.5 py-1 rounded bg-[#EEF6F5] border border-[#CBE0DD] text-[#0B4F4A] font-semibold">
-                      Strong
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-[#F8F9F8] border border-[#E2E8E7] text-[#263333]">
-                      Moderate
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-[#FBF7EE] border border-[#F3E3C3] text-[#92400E]">
-                      Needs More Proof
-                    </span>
-                  </div>
-                  <p className="text-base sm:text-lg text-[#526362] leading-relaxed">
-                    Every skill gets a clear rating with direct links to the projects behind it.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Progressive Disclosure: Fair Verification Promise + Call to Action */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-7 bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[#0B4F4A]" />
-                    <h2 className="text-base font-semibold text-[#111919]">
-                      Fair &amp; Honest Skill Check
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowBoundaries(!showBoundaries)}
-                    className="text-xs font-medium text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                  <p
+                    id="hero-url-help"
+                    aria-live="polite"
+                    className={`text-xs min-h-[1lh] ${urlError ? 'text-error font-medium' : 'text-muted'}`}
                   >
-                    <span>{showBoundaries ? 'Hide details' : 'What we check'}</span>
-                    {showBoundaries ? (
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    ) : (
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
+                    {urlError || 'Public GitHub links require no login or token.'}
+                  </p>
+                </form>
 
-                <p className="text-xs text-[#526362] leading-relaxed">
-                  WorkVerify checks public GitHub projects. If a skill isn’t shown on public GitHub, we simply mark it as “Not found in public projects”—never as a failure.
-                </p>
-
-                {showBoundaries && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[#E2E8E7] text-xs">
-                    <div className="space-y-2">
-                      <div className="font-semibold text-[#0B4F4A] flex items-center gap-1.5">
-                        <Check className="w-3.5 h-3.5" />
-                        <span>What WorkVerify Checks</span>
-                      </div>
-                      <ul className="space-y-1.5 text-[#526362]">
-                        <li>• Real code files and tools used in projects</li>
-                        <li>• Original projects vs. copied templates</li>
-                        <li>• How well projects match a job description</li>
-                      </ul>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="font-semibold text-[#B45309] flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5" />
-                        <span>What Requires an Interview</span>
-                      </div>
-                      <ul className="space-y-1.5 text-[#526362]">
-                        <li>• Private company work under NDA</li>
-                        <li>• Communication &amp; teamwork skills</li>
-                        <li>• Offline projects not uploaded to GitHub</li>
-                      </ul>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="lg:col-span-5 bg-[#EEF6F5] border border-[#CBE0DD] rounded-xl p-6 space-y-4">
-                <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#0B4F4A]">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Quick Setup · Private by Default</span>
-                </div>
-                <h3 className="text-lg font-bold text-[#111919] leading-snug">
-                  Ready to check your skills or evaluate a candidate?
-                </h3>
-                <p className="text-xs text-[#263333] leading-relaxed">
-                  Sign up with Email or Google in seconds. Choose Developer or Recruiter mode anytime.
-                </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => onNavigate('/signup')}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors"
+                    className="wv-btn"
                   >
-                    Create Free Account
+                    Create workspace
                   </button>
                   <button
                     type="button"
-                    onClick={() => onNavigate('/login')}
-                    className="px-4 py-2 text-xs font-semibold text-[#111919] bg-white border border-[#CBD5D4] hover:bg-[#F8F9F8] rounded-lg transition-colors"
+                    onClick={() => onNavigate('/analyze')}
+                    className="wv-btn"
                   >
-                    Sign In
+                    Open example audit
                   </button>
                 </div>
               </div>
-            </section>
+
+              <div
+                data-slot="hero"
+                data-kind="product"
+                data-alt="Live repository inspection ledger showing skill attribution and commit proof"
+              >
+                <HeroEvidenceIllustration />
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* 2. Switcher: Developer Proof vs Hiring Audit */}
+        <section id="who-it-is-for" className="py-20 bg-paper-2 border-b-2 border-ink scroll-mt-24">
+          <div className="container space-y-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-3">
+                <h2>Two views from one scan.</h2>
+                <p className="lead text-muted">
+                  Developers prove original code while recruiters verify role alignment.
+                </p>
+              </div>
+
+              <div
+                className="inline-flex border-2 border-ink divide-x-2 divide-ink self-start shrink-0"
+                role="tablist"
+                aria-label="Workspace perspective"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={perspectiveTab === 'developer'}
+                  onClick={() => setPerspectiveTab('developer')}
+                  className={`px-4 py-2.5 text-xs font-extrabold cursor-pointer ${
+                    perspectiveTab === 'developer'
+                      ? 'bg-plate text-plate-ink'
+                      : 'bg-paper-3 text-ink hover:bg-paper'
+                  }`}
+                >
+                  Developer workspace
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={perspectiveTab === 'recruiter'}
+                  onClick={() => setPerspectiveTab('recruiter')}
+                  className={`px-4 py-2.5 text-xs font-extrabold cursor-pointer ${
+                    perspectiveTab === 'recruiter'
+                      ? 'bg-plate text-plate-ink'
+                      : 'bg-paper-3 text-ink hover:bg-paper'
+                  }`}
+                >
+                  Hiring assessment
+                </button>
+              </div>
+            </div>
+
+            {perspectiveTab === 'developer' ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 border-2 border-ink divide-y md:divide-y-0 md:divide-x-2 divide-ink bg-paper-3">
+                <div className="p-6 space-y-2">
+                  <h3 className="text-base font-extrabold text-ink">Skill evidence breakdown</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Every skill traces directly to package declarations, source paths, and authored patches.
+                  </p>
+                </div>
+                <div className="p-6 space-y-2">
+                  <h3 className="text-base font-extrabold text-ink">Job match readiness</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Paste a job description to rank strong evidence against missing engineering signals.
+                  </p>
+                </div>
+                <div className="p-6 space-y-2">
+                  <h3 className="text-base font-extrabold text-ink">Private until published</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Workspaces start private and publish only when you copy a shareable recruiter link.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 border-2 border-ink divide-y md:divide-y-0 md:divide-x-2 divide-ink bg-paper-3">
+                <div className="p-6 space-y-2">
+                  <h3 className="text-base font-extrabold text-ink">Fork and template isolation</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Borrowed repositories stay separated so cloned tutorials never inflate candidate scores.
+                  </p>
+                </div>
+                <div className="p-6 space-y-2">
+                  <h3 className="text-base font-extrabold text-ink">Weighted 100-point rubric</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Evaluates required skills (60), preferred skills (15), and commit depth (25).
+                  </p>
+                </div>
+                <div className="p-6 space-y-2">
+                  <h3 className="text-base font-extrabold text-ink">Code-grounded questions</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Derives technical interview prompts from the candidate’s actual files and commits.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 3. Pinned Workbench Tour */}
+        <section id="how-it-works" className="py-24 scroll-mt-24">
+          <div className="container">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+              <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+                <h2>Inspect code in three passes.</h2>
+                <p className="lead text-muted">
+                  Each URL passes repository normalization, authorship checks, and rubric mapping.
+                </p>
+
+                <div className="wv-plate p-6 space-y-4">
+                  <div className="flex items-center justify-between border-b border-plate-rule pb-3">
+                    <span className="text-xs text-plate-muted">
+                      Active inspection stage
+                    </span>
+                    <span className="wv-badge-amber">
+                      Pass {tourStages[activeTourStage].num}
+                    </span>
+                  </div>
+                  <div className="text-xl font-extrabold text-plate-ink">
+                    {tourStages[activeTourStage].title}
+                  </div>
+                  <div className="pt-2 space-y-1">
+                    <div className="text-xs text-plate-muted">
+                      {tourStages[activeTourStage].metricLabel}
+                    </div>
+                    <div className="wv-plate-figure text-lg">
+                      {tourStages[activeTourStage].metricValue}
+                    </div>
+                    <div className="text-xs text-plate-muted pt-1">
+                      {tourStages[activeTourStage].detailLine}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <ol className="divide-y-2 divide-ink border-t-2 border-b-2 border-ink list-none m-0 p-0">
+                  {tourStages.map((stage, idx) => {
+                    const isSelected = activeTourStage === idx;
+                    return (
+                      <li key={stage.num}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTourStage(idx as 0 | 1 | 2)}
+                          className={`w-full text-left py-7 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer ${
+                            isSelected ? 'bg-paper-3' : 'hover:bg-paper-2'
+                          }`}
+                        >
+                          <div className="flex items-baseline gap-5">
+                            <span className="text-2xl font-extrabold num text-accent shrink-0">
+                              {stage.num}
+                            </span>
+                            <div className="space-y-1">
+                              <h3 className="text-lg font-extrabold text-ink">{stage.title}</h3>
+                              <p className="text-xs text-muted">{stage.summary}</p>
+                            </div>
+                          </div>
+                          <span className="text-xs font-extrabold text-ink shrink-0">
+                            {isSelected ? 'Viewing' : 'Inspect pass'}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Spec Table: Signal & Noise Separation */}
+        <section id="signals-table" className="py-24 bg-paper-2 border-t-2 border-b-2 border-ink scroll-mt-24">
+          <div className="container space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+              <div className="lg:col-span-6">
+                <h2>What counts as real proof.</h2>
+              </div>
+              <div className="lg:col-span-6">
+                <p className="lead text-muted">
+                  Deterministic gates stop shallow clones and config bloat from scoring high.
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto bg-paper-3 border-2 border-ink p-4 sm:p-6">
+              <table className="w-full wv-table text-xs">
+                <thead>
+                  <tr>
+                    <th className="py-3 pr-4">Artifact or commit</th>
+                    <th className="py-3 px-4">Evaluation treatment</th>
+                    <th className="py-3 pl-4 text-right">Maximum points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="py-4 pr-4 font-extrabold text-ink">Substantive author commits</td>
+                    <td className="py-4 px-4 text-muted">Counted across non-forked source files</td>
+                    <td className="py-4 pl-4 text-right font-extrabold num text-ink">30 pts</td>
+                  </tr>
+                  <tr>
+                    <td className="py-4 pr-4 font-extrabold text-ink">Non-vendor implementation files</td>
+                    <td className="py-4 px-4 text-muted">Mapped per skill across original trees</td>
+                    <td className="py-4 pl-4 text-right font-extrabold num text-ink">25 pts</td>
+                  </tr>
+                  <tr>
+                    <td className="py-4 pr-4 font-extrabold text-ink">Dependency manifests</td>
+                    <td className="py-4 px-4 text-muted">Supporting signal only, capped without code</td>
+                    <td className="py-4 pl-4 text-right font-extrabold num text-ink">15 pts</td>
+                  </tr>
+                  <tr>
+                    <td className="py-4 pr-4 font-extrabold text-ink">Forked repo without own commits</td>
+                    <td className="py-4 px-4 text-muted">Isolated and excluded from skill totals</td>
+                    <td className="py-4 pl-4 text-right font-extrabold num text-ink">0 pts</td>
+                  </tr>
+                  <tr>
+                    <td className="py-4 pr-4 font-extrabold text-ink">Lockfiles, builds, minified bundles</td>
+                    <td className="py-4 px-4 text-muted">Filtered out before scanning technologies</td>
+                    <td className="py-4 pl-4 text-right font-extrabold num text-ink">Excluded</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowBoundaries(!showBoundaries)}
+                className="wv-btn wv-btn--compact whitespace-nowrap"
+              >
+                {showBoundaries ? 'Hide verification boundaries' : 'View verification boundaries'}
+              </button>
+              {showBoundaries && (
+                <div className="p-4 bg-paper-3 border-2 border-ink text-xs text-muted leading-relaxed">
+                  Public URL inspection reads public repository trees and commit logs without OAuth.
+                  Private corporate repositories are excluded unless a developer connects selectively.
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Conversational FAQ Rows */}
+        <section className="py-24">
+          <div className="container">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-4 space-y-3">
+                <h2>Direct answers.</h2>
+                <p className="text-xs text-muted">
+                  How authorship isolation and scoring work across workspaces.
+                </p>
+              </div>
+              <div className="lg:col-span-8 divide-y divide-rule border-t-2 border-b-2 border-ink">
+                {FAQS.map((item) => (
+                  <div key={item.q} className="py-6 space-y-2">
+                    <h3 className="text-base font-extrabold text-ink">{item.q}</h3>
+                    <p className="text-xs text-muted leading-relaxed">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Unified Footer */}
-      <footer className="border-t border-[#E2E8E7] bg-white px-4 sm:px-8 py-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#526362]">
-          <div className="flex items-center gap-2">
-            <span className="w-4 h-4 rounded bg-[#0B4F4A] text-white inline-flex items-center justify-center font-mono text-[10px] font-bold">
-              W
-            </span>
-            <span>WorkVerify — Real-Work Skill Verification</span>
+      {/* Footer: Index Columns on dark Wayfind ink plate */}
+      <footer className="wv-plate border-t-2 border-ink py-16">
+        <div className="container space-y-12">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-plate-rule">
+            <div className="md:col-span-5 space-y-3">
+              <div className="text-xl font-extrabold text-plate-ink">WorkVerify</div>
+              <p className="text-xs text-plate-muted max-w-sm">
+                Technical skill verification anchored to authored GitHub repositories and commits.
+              </p>
+            </div>
+
+            <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 text-xs">
+              <div className="space-y-2.5">
+                <div className="font-extrabold text-plate-ink">Public tools</div>
+                <ul className="space-y-2 list-none m-0 p-0 text-plate-muted">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/analyze')}
+                      className="hover:text-plate-ink cursor-pointer bg-transparent border-0 p-0 text-left"
+                    >
+                      Public URL inspector
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/applicant')}
+                      className="hover:text-plate-ink cursor-pointer bg-transparent border-0 p-0 text-left"
+                    >
+                      Job match check
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/recruiter/assessment')}
+                      className="hover:text-plate-ink cursor-pointer bg-transparent border-0 p-0 text-left"
+                    >
+                      Candidate assessment
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="font-extrabold text-plate-ink">Account</div>
+                <ul className="space-y-2 list-none m-0 p-0 text-plate-muted">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/signup')}
+                      className="hover:text-plate-ink cursor-pointer bg-transparent border-0 p-0 text-left"
+                    >
+                      Create workspace
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/login')}
+                      className="hover:text-plate-ink cursor-pointer bg-transparent border-0 p-0 text-left"
+                    >
+                      Sign in
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="font-extrabold text-plate-ink">Verification</div>
+                <ul className="space-y-2 list-none m-0 p-0 text-plate-muted">
+                  <li>
+                    <a
+                      href="#how-it-works"
+                      onClick={(e) => scrollToSection(e, 'how-it-works')}
+                      className="hover:text-plate-ink no-underline"
+                    >
+                      How it works
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#who-it-is-for"
+                      onClick={(e) => scrollToSection(e, 'who-it-is-for')}
+                      className="hover:text-plate-ink no-underline"
+                    >
+                      Who it is for
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-6">
-            <a
-              href="#how-it-works"
-              onClick={(e) => scrollToSection(e, 'how-it-works')}
-              className="hover:text-[#0B4F4A] transition-colors cursor-pointer"
-            >
-              How It Works
-            </a>
-            <a
-              href="#who-it-is-for"
-              onClick={(e) => scrollToSection(e, 'who-it-is-for')}
-              className="hover:text-[#0B4F4A] transition-colors cursor-pointer"
-            >
-              For Developers &amp; Teams
-            </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('/analyze')}
-              className="hover:text-[#0B4F4A] transition-colors"
-            >
-              Public URL Inspector
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/login')}
-              className="hover:text-[#0B4F4A] transition-colors"
-            >
-              Sign In
-            </button>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-plate-muted">
+            <span>WorkVerify skill evidence platform</span>
+            <span>Private workspaces by default</span>
           </div>
         </div>
       </footer>

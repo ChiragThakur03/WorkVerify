@@ -449,10 +449,10 @@ export default function App() {
     (effectivePath === '/app' || effectivePath.startsWith('/app/'));
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9F8] text-[#111919] transition-colors">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
       {/* Unified Application Header */}
-      <header className="sticky top-0 z-30 bg-[#F8F9F8]/95 backdrop-blur-xs border-b border-[#E2E8E7] px-4 sm:px-8 py-3.5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
+      <header className="sticky top-0 z-30 bg-paper border-b-2 border-ink py-3">
+        <div className="container flex items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <a
               href={user ? '/app' : '/'}
@@ -460,61 +460,62 @@ export default function App() {
                 e.preventDefault();
                 navigate(user ? '/app' : '/');
               }}
-              className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#111919] whitespace-nowrap shrink-0"
+              aria-label="WorkVerify workspace home"
+              className="flex items-center gap-2.5 text-base font-extrabold text-ink whitespace-nowrap shrink-0 no-underline"
             >
-              <span className="w-6 h-6 rounded-md bg-[#0B4F4A] text-white inline-flex items-center justify-center font-mono text-xs font-semibold">
+              <span className="w-7 h-7 bg-plate text-plate-ink inline-flex items-center justify-center font-extrabold text-xs">
                 W
               </span>
               <span>WorkVerify</span>
             </a>
 
             {user && user.onboarding?.completed && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-[#0B4F4A] bg-[#EEF6F5] border border-[#CBE0DD] rounded-md">
+              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 text-xs font-medium text-ink bg-paper-2 border border-ink">
                 {activeWorkspaceRole === 'recruiter'
-                  ? 'Recruiter Workspace'
+                  ? 'Recruiter workspace'
                   : activeWorkspaceRole === 'other'
-                  ? 'Explorer Workspace'
-                  : 'Developer Workspace'}
+                  ? 'Explorer workspace'
+                  : 'Developer workspace'}
               </span>
             )}
           </div>
 
           {!user && (
             <nav
-              aria-label="Public Tool Navigation"
-              className="hidden md:flex items-center gap-7 text-sm font-medium text-[#526362]"
+              aria-label="Public navigation"
+              className="hidden md:flex items-center gap-6 text-xs font-medium text-muted"
             >
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 border-transparent hover:text-[#111919]"
+                className="py-1 border-b-2 border-transparent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer bg-transparent"
               >
-                ← Back to Home
+                Home
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/analyze')}
-                className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+                className={`py-1 border-b-2 whitespace-nowrap shrink-0 cursor-pointer bg-transparent ${
                   effectivePath === '/analyze'
-                    ? 'border-[#0B4F4A] text-[#0B4F4A] font-semibold'
-                    : 'border-transparent hover:text-[#111919]'
+                    ? 'border-accent text-accent font-extrabold'
+                    : 'border-transparent hover:text-ink'
                 }`}
               >
-                Public URL Inspector
+                Public inspector
               </button>
             </nav>
           )}
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <ThemeToggleButton theme={theme} onToggle={handleToggleTheme} />
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggleButton theme={theme} onToggle={handleToggleTheme} compact />
 
             {user ? (
               <>
-                {/* 1-Click Role Switcher for Multi-Role / Adaptive Users */}
+                {/* Role Switcher */}
                 <div
                   role="group"
-                  aria-label="Switch Active Workspace Role"
-                  className="hidden lg:inline-flex items-center p-0.5 bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg text-[11px] font-semibold"
+                  aria-label="Switch active workspace role"
+                  className="hidden lg:inline-flex items-center border-2 border-ink divide-x-2 divide-ink text-xs font-medium"
                 >
                   {(
                     [
@@ -529,13 +530,13 @@ export default function App() {
                         key={rKey}
                         type="button"
                         onClick={() => void handleSwitchWorkspaceRole(rKey)}
-                        className={`px-2.5 py-1 rounded-md inline-flex items-center gap-1 transition-colors ${
+                        className={`px-2.5 py-1.5 inline-flex items-center gap-1.5 cursor-pointer ${
                           isAct
-                            ? 'bg-[#0B4F4A] text-white'
-                            : 'text-[#0B4F4A] hover:bg-[#DDECE9]'
+                            ? 'bg-plate text-plate-ink font-extrabold'
+                            : 'bg-paper-3 text-ink hover:bg-paper-2'
                         }`}
                       >
-                        <Icon className="w-3 h-3" />
+                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{label}</span>
                       </button>
                     );
@@ -545,18 +546,18 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate('/app')}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B4F4A] bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg hover:bg-[#DDECE9] transition-colors"
+                  className="hidden sm:inline-flex wv-btn wv-btn--compact"
                 >
-                  <UserCheck className="w-3.5 h-3.5 text-[#0B4F4A]" />
+                  <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{user.fullName}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#263333] bg-[#F2F5F4] hover:bg-[#E2E8E7] rounded-lg transition-colors"
+                  className="wv-btn wv-btn--compact"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign out</span>
                 </button>
               </>
             ) : (
@@ -564,16 +565,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate('/login')}
-                  className="px-3.5 py-2 text-xs font-semibold text-[#111919] bg-white border border-[#CBD5D4] rounded-lg hover:bg-[#F2F5F4] transition-colors whitespace-nowrap shrink-0"
+                  className="wv-btn wv-btn--compact whitespace-nowrap shrink-0"
                 >
-                  Sign In
+                  Sign in
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/signup')}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] rounded-lg hover:bg-[#0F6660] transition-colors whitespace-nowrap shrink-0"
+                  className="wv-btn wv-btn--compact wv-btn--primary whitespace-nowrap shrink-0"
                 >
-                  Create Account
+                  Create account
                 </button>
               </>
             )}
@@ -581,10 +582,10 @@ export default function App() {
         </div>
       </header>
 
-      {/* Unified Authenticated Role-Aware Workspace Navigation Bar */}
+      {/* Unified Authenticated Workspace Navigation Bar */}
       {isInsideAuthenticatedWorkspace && (
-        <div className="bg-white border-b border-[#E2E8E7] px-4 sm:px-8">
-          <div className="max-w-7xl mx-auto flex items-center gap-6 overflow-x-auto">
+        <nav aria-label="Workspace navigation" className="bg-paper-3 border-b-2 border-ink">
+          <div className="container flex items-center gap-6 overflow-x-auto">
             {roleNavItems.map((item) => {
               const isActive = effectivePath === item.path;
               return (
@@ -592,10 +593,10 @@ export default function App() {
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                  className={`py-3 text-xs border-b-2 whitespace-nowrap shrink-0 cursor-pointer bg-transparent ${
                     isActive
-                      ? 'border-[#0B4F4A] text-[#0B4F4A]'
-                      : 'border-transparent text-[#526362] hover:text-[#111919]'
+                      ? 'border-accent text-accent font-extrabold'
+                      : 'border-transparent text-muted font-medium hover:text-ink'
                   }`}
                 >
                   {item.label}
@@ -603,21 +604,21 @@ export default function App() {
               );
             })}
           </div>
-        </div>
+        </nav>
       )}
 
       {/* Main Content Viewport */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8">
+      <main id="main" className="flex-1 container py-8">
         {bannerError && (
           <div
             role="alert"
-            className="mb-6 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-xl flex items-center justify-between gap-4 text-xs text-[#991B1B]"
+            className="mb-6 p-4 bg-error-paper border-2 border-error flex items-center justify-between gap-4 text-xs text-ink"
           >
             <span>{bannerError}</span>
             <button
               type="button"
               onClick={() => setBannerError(null)}
-              className="font-semibold underline whitespace-nowrap shrink-0"
+              className="font-extrabold underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               Dismiss
             </button>
@@ -633,14 +634,14 @@ export default function App() {
             }
           />
         ) : isLoading ? (
-          <div className="bg-white border border-[#E2E8E7] rounded-xl p-8 space-y-4">
-            <div className="h-6 w-64 bg-[#EEF6F5] rounded" />
-            <div className="h-4 w-96 bg-[#F2F5F4] rounded" />
-            <div className="grid grid-cols-4 gap-4 pt-4">
-              <div className="h-20 bg-[#F8F9F8] rounded-lg" />
-              <div className="h-20 bg-[#F8F9F8] rounded-lg" />
-              <div className="h-20 bg-[#F8F9F8] rounded-lg" />
-              <div className="h-20 bg-[#F8F9F8] rounded-lg" />
+          <div className="wv-surface p-8 space-y-4">
+            <div className="h-6 w-64 bg-paper-2" />
+            <div className="h-4 w-96 bg-paper-2" />
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-4">
+              <div className="h-20 bg-paper-2 border border-rule" />
+              <div className="h-20 bg-paper-2 border border-rule" />
+              <div className="h-20 bg-paper-2 border border-rule" />
+              <div className="h-20 bg-paper-2 border border-rule" />
             </div>
           </div>
         ) : (
@@ -930,34 +931,32 @@ export default function App() {
       </main>
 
       {/* Role-Aware Footer */}
-      <footer className="border-t border-[#E2E8E7] bg-white px-4 sm:px-8 py-5 mt-12">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#526362]">
-          <div>
-            WorkVerify — Real-Work Technical Skill &amp; Experience Verification Platform
-          </div>
-          <div className="flex items-center gap-5">
+      <footer className="border-t-2 border-ink bg-paper-2 py-6 mt-12">
+        <div className="container flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+          <div>WorkVerify technical skill evidence platform</div>
+          <div className="flex flex-wrap items-center gap-5">
             {user ? (
               <>
                 <button
                   type="button"
                   onClick={() => navigate('/app')}
-                  className="hover:text-[#0B4F4A] transition-colors"
+                  className="hover:text-ink cursor-pointer bg-transparent border-0 p-0"
                 >
-                  Workspace Home
+                  Workspace home
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/app/inspector')}
-                  className="hover:text-[#0B4F4A] transition-colors"
+                  className="hover:text-ink cursor-pointer bg-transparent border-0 p-0"
                 >
-                  Public URL Inspector
+                  Public URL inspector
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/app/settings')}
-                  className="hover:text-[#0B4F4A] transition-colors"
+                  className="hover:text-ink cursor-pointer bg-transparent border-0 p-0"
                 >
-                  Settings &amp; Security
+                  Settings and security
                 </button>
               </>
             ) : (
@@ -965,23 +964,23 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate('/')}
-                  className="hover:text-[#0B4F4A] transition-colors"
+                  className="hover:text-ink cursor-pointer bg-transparent border-0 p-0"
                 >
                   Home
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/analyze')}
-                  className="hover:text-[#0B4F4A] transition-colors"
+                  className="hover:text-ink cursor-pointer bg-transparent border-0 p-0"
                 >
-                  Public URL Inspector
+                  Public URL inspector
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/login')}
-                  className="hover:text-[#0B4F4A] transition-colors"
+                  className="hover:text-ink cursor-pointer bg-transparent border-0 p-0"
                 >
-                  Sign In
+                  Sign in
                 </button>
               </>
             )}

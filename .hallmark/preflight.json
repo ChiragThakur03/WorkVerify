@@ -1,0 +1,17 @@
+{
+  "scanned": "2026-12-03",
+  "findings": {
+    "fonts": "Inter + JetBrains Mono (index.html L14, src/index.css L6-L7)",
+    "palette": "Hex custom properties --wv-bg/#f8faf9, --wv-teal-deep/#0b4f4a, --wv-amber/#d97706 + dark theme overrides (src/index.css L5-L43) and inline hex literals in JSX",
+    "motion": "motion ^12.23.24 installed (package.json L22); CSS base transitions on interactive elements (src/index.css L67-L73)",
+    "spacing": "Tailwind v4 @tailwindcss/vite with Vite 8 (package.json L17, L25; vite.config.ts L1-L8)",
+    "framework": "React 19 + TypeScript + Vite 8 + Express backend (package.json L13-L37)"
+  },
+  "preserve": [
+    "Brand wordmark WorkVerify and deep-teal/light-neutral/dark-mode identity if kept",
+    "All routes, API endpoints, auth/onboarding flows, verification engines, and tests"
+  ],
+  "introduce": [
+    "Hallmark OKLCH design tokens, typography, dealt theme, layout shapes, and controls across public pages and app screens"
+  ]
+}

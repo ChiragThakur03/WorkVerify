@@ -3,19 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WorkVerify — Evidence-Based Skill Verification</title>
-    <meta name="description" content="Real-work technical skill and experience verification platform that connects developer skill claims to verifiable GitHub repository, commit, dependency, and pull-request evidence." />
-    <meta property="og:title" content="WorkVerify — Evidence-Based Skill Verification" />
-    <meta property="og:description" content="Real-work technical skill and experience verification platform that connects developer skill claims to verifiable GitHub repository, commit, dependency, and pull-request evidence." />
+    <title>WorkVerify: Evidence-Based Skill Verification</title>
+    <meta name="description" content="Verify software engineering skills through real GitHub repositories, authored commits, and manifest evidence." />
+    <meta property="og:title" content="WorkVerify: Evidence-Based Skill Verification" />
+    <meta property="og:description" content="Verify software engineering skills through real GitHub repositories, authored commits, and manifest evidence." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('workverify_theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-slate-900 selection:text-white">
+  <body class="bg-paper text-ink antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.hallmarkSlots = function (m) {
+        for (var k in m) {
+          if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
+          var v = m[k];
+          var s = document.querySelector('[data-slot="' + k + '"]');
+          if (!s) continue;
+          var im = new Image();
+          im.src = typeof v === 'string' ? v : v.src;
+          im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || '';
+          s.querySelectorAll(':scope > img').forEach(function (o) { o.remove(); });
+          s.prepend(im);
+        }
+      };
+      document.querySelectorAll('[data-slot] img').forEach(function (i) {
+        if (i.complete && !i.naturalWidth) i.remove();
+        else i.addEventListener('error', function () { i.remove(); }, { once: true });
+      });
+    </script>
   </body>
 </html>
-

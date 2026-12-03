@@ -44,20 +44,20 @@ export const WorkspaceEmptyStateView: React.FC<WorkspaceEmptyStateViewProps> = (
 
   return (
     <div className="max-w-4xl mx-auto py-6">
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-8 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#E2E8E7]">
+      <section className="wv-surface p-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b-2 border-ink">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#0B4F4A]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Private Workspace · No Analysis Run Yet</span>
+            <div className="inline-flex items-center gap-1.5 text-xs text-muted">
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Private workspace without synced repositories</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111919]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
               Welcome to WorkVerify, {user.fullName}
             </h1>
 
-            <p className="text-sm text-[#526362] leading-relaxed">
-              Analyze real software-development work and understand the evidence behind technical skills. Choose an action below to begin.
+            <p className="text-sm text-muted leading-relaxed">
+              Analyze real repositories to compute skill evidence scores. Choose an action below to start.
             </p>
           </div>
 
@@ -66,97 +66,93 @@ export const WorkspaceEmptyStateView: React.FC<WorkspaceEmptyStateViewProps> = (
           </div>
         </div>
 
-        {/* Three Primary Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 border-2 border-ink divide-y md:divide-y-0 md:divide-x-2 divide-ink">
           <button
             type="button"
             onClick={() => onNavigate('/app/inspector')}
-            className="p-5 text-left bg-[#F8F9F8] hover:bg-[#EEF6F5] border border-[#E2E8E7] hover:border-[#0B4F4A] rounded-xl transition-colors flex flex-col justify-between space-y-4"
+            className="p-5 text-left bg-paper-3 hover:bg-paper-2 flex flex-col justify-between space-y-4 cursor-pointer"
           >
             <div className="space-y-2">
-              <Search className="w-5 h-5 text-[#0B4F4A]" />
-              <h2 className="text-sm font-semibold text-[#111919]">
-                Inspect a public GitHub URL
+              <Search className="w-5 h-5 text-accent" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold text-ink">
+                Inspect public GitHub URL
               </h2>
-              <p className="text-xs text-[#526362] leading-relaxed">
-                Inspect any public repository or profile without connecting it as your identity.
+              <p className="text-xs text-muted leading-relaxed">
+                Analyze any public repository or developer profile without linking it as yours.
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#0B4F4A] inline-flex items-center gap-1">
-              <span>Public URL Inspector</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+            <span className="text-xs font-extrabold text-accent inline-flex items-center gap-1.5">
+              <span>Open URL inspector</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowConnectForm(true)}
-            className="p-5 text-left bg-[#F8F9F8] hover:bg-[#EEF6F5] border border-[#E2E8E7] hover:border-[#0B4F4A] rounded-xl transition-colors flex flex-col justify-between space-y-4"
+            className="p-5 text-left bg-paper-3 hover:bg-paper-2 flex flex-col justify-between space-y-4 cursor-pointer"
           >
             <div className="space-y-2">
-              <GitBranch className="w-5 h-5 text-[#0B4F4A]" />
-              <h2 className="text-sm font-semibold text-[#111919]">
+              <GitBranch className="w-5 h-5 text-ink" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold text-ink">
                 Connect my GitHub account
               </h2>
-              <p className="text-xs text-[#526362] leading-relaxed">
-                Import your public GitHub repositories and commits into your private workspace.
+              <p className="text-xs text-muted leading-relaxed">
+                Import your public GitHub repositories and commit records into this workspace.
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#0B4F4A] inline-flex items-center gap-1">
+            <span className="text-xs font-extrabold text-accent inline-flex items-center gap-1.5">
               <span>Connect GitHub</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('/app/job-match')}
-            className="p-5 text-left bg-[#F8F9F8] hover:bg-[#EEF6F5] border border-[#E2E8E7] hover:border-[#0B4F4A] rounded-xl transition-colors flex flex-col justify-between space-y-4"
+            className="p-5 text-left bg-paper-3 hover:bg-paper-2 flex flex-col justify-between space-y-4 cursor-pointer"
           >
             <div className="space-y-2">
-              <ClipboardCheck className="w-5 h-5 text-[#D97706]" />
-              <h2 className="text-sm font-semibold text-[#111919]">
-                Evaluate against a job description
+              <ClipboardCheck className="w-5 h-5 text-ink" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold text-ink">
+                Evaluate against a role
               </h2>
-              <p className="text-xs text-[#526362] leading-relaxed">
-                Compare a public GitHub URL against required and preferred skills in a job description.
+              <p className="text-xs text-muted leading-relaxed">
+                Compare any GitHub URL against required and preferred skills in a job description.
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#0B4F4A] inline-flex items-center gap-1">
-              <span>Job Match &amp; Readiness</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+            <span className="text-xs font-extrabold text-accent inline-flex items-center gap-1.5">
+              <span>Open job match</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
           </button>
         </div>
 
-        {/* Inline Connect / Analyze GitHub Form */}
         {showConnectForm && (
-          <form
-            onSubmit={handleConnectSubmit}
-            className="p-5 bg-[#EEF6F5] border border-[#CBE0DD] rounded-xl space-y-4"
-          >
+          <form onSubmit={handleConnectSubmit} className="wv-well p-5 space-y-4">
             <div>
               <label
                 htmlFor="empty-workspace-gh-input"
-                className="block text-xs font-semibold text-[#0B4F4A] mb-1.5"
+                className="block text-xs font-extrabold text-ink mb-2"
               >
-                Enter Your Public GitHub Username or Profile URL
+                Public GitHub username or profile URL
               </label>
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   id="empty-workspace-gh-input"
+                  name="githubUsername"
                   type="text"
                   value={githubInput}
                   onChange={(e) => setGithubInput(e.target.value)}
-                  placeholder="e.g., https://github.com/octocat or octocat"
-                  className="flex-1 px-3.5 py-2.5 text-xs font-mono bg-white border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A]"
+                  placeholder="https://github.com/octocat"
+                  className="wv-input wv-input--compact flex-1"
                 />
                 <button
                   type="submit"
                   disabled={isSyncing}
-                  className="px-4 py-2.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg whitespace-nowrap"
+                  className="wv-btn wv-btn--compact wv-btn--primary shrink-0"
                 >
-                  {isSyncing ? 'Fetching Live GitHub Data...' : 'Import Public Repositories'}
+                  {isSyncing ? 'Fetching GitHub data…' : 'Import repositories'}
                 </button>
               </div>
             </div>
@@ -164,9 +160,9 @@ export const WorkspaceEmptyStateView: React.FC<WorkspaceEmptyStateViewProps> = (
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-center gap-2"
+                className="p-3 bg-error-paper border-2 border-error text-xs text-ink flex items-center gap-2"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-error" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}

@@ -134,7 +134,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
         throw new Error(data.error || 'Verification failed.');
       }
 
-      setStatusMessage('Email address verified! Redirecting to your workspace...');
+      setStatusMessage('Email address verified. Opening workspace…');
       if (onUserUpdated && data.user) {
         onUserUpdated(data.user, data.auditLogs);
       }
@@ -252,7 +252,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       if (!res.ok || !data.url) {
         setStatusMessage(
           data.error ||
-            'Google OAuth is not configured in environment secrets yet. Sign up or sign in with your email address (including any Gmail address) above.'
+            'Google OAuth is not configured in environment secrets yet. Sign up or sign in with your email address above.'
         );
         return;
       }
@@ -264,50 +264,44 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
   return (
     <div className="max-w-md mx-auto py-8">
-      <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 sm:p-8 space-y-6">
-        {/* Header */}
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#0B4F4A]">
-            <Lock className="w-3.5 h-3.5" />
-            <span>WorkVerify Authentication</span>
-          </div>
-          <h1 className="text-2xl font-bold text-[#111919] mt-1.5">
-            {mode === 'register' && 'Create your WorkVerify account'}
+      <div className="wv-surface p-6 sm:p-8 space-y-6">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-extrabold text-ink">
+            {mode === 'register' && 'Create WorkVerify account'}
             {mode === 'login' && 'Sign in to WorkVerify'}
             {mode === 'verify-email' && 'Verify your email address'}
             {mode === 'forgot-password' && 'Reset your password'}
             {mode === 'reset-password' && 'Set a new password'}
           </h1>
-          <p className="text-xs text-[#526362] mt-1 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             {mode === 'register' &&
-              'Sign up with any valid email (including Gmail) or Google. You can connect GitHub inside your workspace whenever needed.'}
+              'Sign up with email or Google. Connect GitHub inside your workspace whenever needed.'}
             {mode === 'login' &&
-              'Access your personalized Developer or Recruiter workspace and saved evidence reports.'}
+              'Open your Developer or Recruiter workspace and saved evidence reports.'}
             {mode === 'verify-email' &&
-              'Confirm your email ownership to enable verified account linking and security notifications.'}
+              'Confirm email ownership to enable linked accounts and security logs.'}
             {mode === 'forgot-password' &&
-              'Enter the email address associated with your account to receive a time-limited reset code.'}
+              'Enter your account email to receive a temporary reset code.'}
             {mode === 'reset-password' &&
-              'Enter your 6-digit reset code or token and choose a new password (minimum 6 characters).'}
+              'Enter your 6-digit reset code and a new password (6+ characters).'}
           </p>
         </div>
 
-        {/* Mode Switcher for Sign In / Create Account */}
         {(mode === 'login' || mode === 'register') && (
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg">
+          <div className="grid grid-cols-2 border-2 border-ink divide-x-2 divide-ink">
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 onNavigate('/login');
               }}
-              className={`py-2 text-xs font-semibold rounded-md transition-colors ${
+              className={`py-2.5 text-xs font-extrabold cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-[#0B4F4A] text-white'
-                  : 'text-[#526362] hover:text-[#111919]'
+                  ? 'bg-plate text-plate-ink'
+                  : 'bg-paper-3 text-ink hover:bg-paper-2'
               }`}
             >
-              Sign In
+              Sign in
             </button>
             <button
               type="button"
@@ -315,77 +309,57 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 setMode('register');
                 onNavigate('/signup');
               }}
-              className={`py-2 text-xs font-semibold rounded-md transition-colors ${
+              className={`py-2.5 text-xs font-extrabold cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-[#0B4F4A] text-white'
-                  : 'text-[#526362] hover:text-[#111919]'
+                  ? 'bg-plate text-plate-ink'
+                  : 'bg-paper-3 text-ink hover:bg-paper-2'
               }`}
             >
-              Create Account
+              Create account
             </button>
           </div>
         )}
 
-        {/* Continue with Google Button */}
         {(mode === 'login' || mode === 'register') && (
           <div className="space-y-3">
             <button
               type="button"
               onClick={handleGoogleOAuth}
-              className="w-full py-2.5 px-4 text-xs font-semibold text-[#111919] bg-white hover:bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg transition-colors flex items-center justify-center gap-2.5"
+              className="wv-btn w-full"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.72-2.45 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.03 21.14 7.21 24 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.03 14.01c-.25-.72-.39-1.5-.39-2.31s.14-1.59.39-2.31V6.25H1.02C.37 7.54 0 9.01 0 11.7s.37 4.16 1.02 5.45l4.01-3.14z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.03 2.86 1.02 6.85l4.01 3.14c.98-2.95 3.73-5.24 6.97-5.24z"
-                />
-              </svg>
               <span>Continue with Google</span>
             </button>
 
-            <div className="relative flex items-center justify-center">
-              <div className="border-t border-[#E2E8E7] w-full" />
-              <span className="bg-white px-3 text-[11px] font-mono text-[#526362] uppercase">
-                or with email
-              </span>
-              <div className="border-t border-[#E2E8E7] w-full" />
+            <div className="flex items-center gap-3 text-xs text-muted">
+              <div className="border-t border-rule flex-1" />
+              <span>or with email</span>
+              <div className="border-t border-rule flex-1" />
             </div>
           </div>
         )}
 
-        {/* Form 1: Sign In or Register */}
         {(mode === 'login' || mode === 'register') && (
           <form onSubmit={handleLoginOrRegister} className="space-y-4">
             {mode === 'register' && (
               <div>
                 <label
                   htmlFor="auth-fullname"
-                  className="block text-xs font-medium text-[#263333] mb-1"
+                  className="block text-xs font-medium text-ink-2 mb-1.5"
                 >
-                  Full Name
+                  Full name
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#526362] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
                     id="auth-fullname"
+                    name="fullName"
                     type="text"
                     required
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g., Priya Sharma"
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                    placeholder="Priya Sharma"
+                    className="wv-input pl-9"
                   />
                 </div>
               </div>
@@ -394,31 +368,33 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <div>
               <label
                 htmlFor="auth-email"
-                className="block text-xs font-medium text-[#263333] mb-1"
+                className="block text-xs font-medium text-ink-2 mb-1.5"
               >
-                Email Address
+                Email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#526362] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="auth-email"
+                  name="email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@gmail.com or work@company.com"
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  placeholder="name@example.com"
+                  className="wv-input pl-9"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="auth-password"
-                  className="block text-xs font-medium text-[#263333]"
+                  className="block text-xs font-medium text-ink-2"
                 >
-                  Password {mode === 'register' && '(min. 6 characters)'}
+                  Password {mode === 'register' && '(minimum 6 characters)'}
                 </label>
                 {mode === 'login' && (
                   <button
@@ -427,23 +403,25 @@ export const AuthView: React.FC<AuthViewProps> = ({
                       setMode('forgot-password');
                       onNavigate('/forgot-password');
                     }}
-                    className="text-xs font-medium text-[#0B4F4A] hover:underline"
+                    className="text-xs font-medium text-accent hover:underline cursor-pointer bg-transparent border-0 p-0"
                   >
                     Forgot password?
                   </button>
                 )}
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#526362] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="auth-password"
+                  name="password"
                   type="password"
                   required
                   minLength={6}
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  placeholder="6+ characters"
+                  className="wv-input pl-9"
                 />
               </div>
             </div>
@@ -451,15 +429,15 @@ export const AuthView: React.FC<AuthViewProps> = ({
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-start gap-2"
+                className="p-3 bg-error-paper border-2 border-error text-xs text-ink flex items-start gap-2"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-error" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {statusMessage && (
-              <div className="p-3 bg-[#FBF7EE] border border-[#F3E3C3] rounded-lg text-xs text-[#92400E]">
+              <div className="p-3 bg-warn-paper border-2 border-ink text-xs text-ink">
                 {statusMessage}
               </div>
             )}
@@ -467,41 +445,37 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+              className="wv-btn wv-btn--primary w-full"
             >
               <span>
                 {isSubmitting
-                  ? 'Authenticating...'
+                  ? 'Authenticating…'
                   : mode === 'register'
-                  ? 'Create Account & Continue'
-                  : 'Sign In'}
+                  ? 'Create account'
+                  : 'Sign in'}
               </span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
         )}
 
-        {/* Form 2: Verify Email */}
         {mode === 'verify-email' && (
           <form onSubmit={handleVerifyEmail} className="space-y-4">
             {previewVerificationCode && (
-              <div className="p-3.5 bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg text-xs text-[#0B4F4A] space-y-1">
-                <div className="font-semibold flex items-center justify-between">
-                  <span>Verification Code Issued</span>
+              <div className="wv-plate p-4 text-xs space-y-1.5">
+                <div className="font-extrabold flex items-center justify-between text-plate-ink">
+                  <span>Verification code issued</span>
                   <button
                     type="button"
                     onClick={() => setVerificationCodeInput(previewVerificationCode)}
-                    className="underline font-mono"
+                    className="underline text-accent-2 cursor-pointer bg-transparent border-0 p-0"
                   >
                     Auto-fill {previewVerificationCode}
                   </button>
                 </div>
-                <p className="text-[#263333]">
-                  Your 6-digit verification code is{' '}
-                  <code className="font-mono font-bold text-[#0B4F4A]">
-                    {previewVerificationCode}
-                  </code>
-                  .
+                <p className="text-plate-muted">
+                  Your 6-digit code is{' '}
+                  <code className="wv-plate-figure">{previewVerificationCode}</code>.
                 </p>
               </div>
             )}
@@ -509,20 +483,21 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <div>
               <label
                 htmlFor="verify-code-input"
-                className="block text-xs font-medium text-[#263333] mb-1"
+                className="block text-xs font-medium text-ink-2 mb-1.5"
               >
-                6-Digit Verification Code
+                6-digit verification code
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#526362] absolute left-3 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="verify-code-input"
+                  name="verificationCode"
                   type="text"
                   required
                   value={verificationCodeInput}
                   onChange={(e) => setVerificationCodeInput(e.target.value)}
                   placeholder="Enter 6-digit code"
-                  className="w-full pl-9 pr-3 py-2 text-sm font-mono bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  className="wv-input pl-9"
                 />
               </div>
             </div>
@@ -530,16 +505,16 @@ export const AuthView: React.FC<AuthViewProps> = ({
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-start gap-2"
+                className="p-3 bg-error-paper border-2 border-error text-xs text-ink flex items-start gap-2"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-error" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {statusMessage && (
-              <div className="p-3 bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg text-xs text-[#0B4F4A] flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <div className="p-3 bg-success-paper border-2 border-success text-xs text-ink flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-success" aria-hidden="true" />
                 <span>{statusMessage}</span>
               </div>
             )}
@@ -547,10 +522,10 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+              className="wv-btn wv-btn--primary w-full"
             >
-              <span>{isSubmitting ? 'Verifying...' : 'Verify Email Address'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>{isSubmitting ? 'Verifying…' : 'Verify email address'}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <div className="flex items-center justify-between pt-2 text-xs">
@@ -558,10 +533,10 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 type="button"
                 onClick={handleResendVerification}
                 disabled={isSubmitting}
-                className="text-[#0B4F4A] font-medium hover:underline inline-flex items-center gap-1"
+                className="text-accent font-medium hover:underline inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Resend verification code</span>
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Resend code</span>
               </button>
 
               <button
@@ -571,34 +546,34 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     currentUser && !currentUser.onboarding?.completed ? '/onboarding' : '/app'
                   )
                 }
-                className="text-[#526362] hover:text-[#111919]"
+                className="text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
               >
-                Verify later →
+                Verify later
               </button>
             </div>
           </form>
         )}
 
-        {/* Form 3: Forgot Password */}
         {mode === 'forgot-password' && (
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div>
               <label
                 htmlFor="forgot-email"
-                className="block text-xs font-medium text-[#263333] mb-1"
+                className="block text-xs font-medium text-ink-2 mb-1.5"
               >
-                Account Email Address
+                Account email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#526362] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="forgot-email"
+                  name="email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  placeholder="name@example.com"
+                  className="wv-input pl-9"
                 />
               </div>
             </div>
@@ -606,9 +581,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-start gap-2"
+                className="p-3 bg-error-paper border-2 border-error text-xs text-ink flex items-start gap-2"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-error" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -616,9 +591,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg transition-colors"
+              className="wv-btn wv-btn--primary w-full"
             >
-              {isSubmitting ? 'Issuing Reset Code...' : 'Send Password Reset Code'}
+              {isSubmitting ? 'Issuing reset code…' : 'Send password reset code'}
             </button>
 
             <div className="text-center pt-1">
@@ -628,26 +603,21 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   setMode('login');
                   onNavigate('/login');
                 }}
-                className="text-xs font-medium text-[#526362] hover:text-[#111919]"
+                className="text-xs font-medium text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
               >
-                ← Back to Sign In
+                Back to sign in
               </button>
             </div>
           </form>
         )}
 
-        {/* Form 4: Reset Password */}
         {mode === 'reset-password' && (
           <form onSubmit={handleResetPassword} className="space-y-4">
             {previewResetCode && (
-              <div className="p-3.5 bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg text-xs text-[#0B4F4A] space-y-1">
-                <div className="font-semibold">Password Reset Code Issued</div>
-                <p className="text-[#263333]">
-                  Use reset code{' '}
-                  <code className="font-mono font-bold text-[#0B4F4A]">
-                    {previewResetCode}
-                  </code>{' '}
-                  (valid for 60 minutes).
+              <div className="wv-plate p-4 text-xs space-y-1">
+                <div className="font-extrabold text-plate-ink">Password reset code issued</div>
+                <p className="text-plate-muted">
+                  Use code <code className="wv-plate-figure">{previewResetCode}</code> within 60 minutes.
                 </p>
               </div>
             )}
@@ -655,64 +625,67 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <div>
               <label
                 htmlFor="reset-email"
-                className="block text-xs font-medium text-[#263333] mb-1"
+                className="block text-xs font-medium text-ink-2 mb-1.5"
               >
-                Email Address
+                Email address
               </label>
               <input
                 id="reset-email"
+                name="email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full px-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                placeholder="name@example.com"
+                className="wv-input"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reset-code"
-                className="block text-xs font-medium text-[#263333] mb-1"
+                className="block text-xs font-medium text-ink-2 mb-1.5"
               >
-                6-Digit Reset Code or Token
+                6-digit reset code or token
               </label>
               <input
                 id="reset-code"
+                name="resetCode"
                 type="text"
                 required
                 value={resetTokenInput}
                 onChange={(e) => setResetTokenInput(e.target.value)}
                 placeholder="Enter 6-digit reset code"
-                className="w-full px-3 py-2 text-xs font-mono bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                className="wv-input"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="block text-xs font-medium text-[#263333] mb-1"
+                className="block text-xs font-medium text-ink-2 mb-1.5"
               >
-                New Password (minimum 6 characters)
+                New password (minimum 6 characters)
               </label>
               <input
                 id="reset-new-password"
+                name="newPassword"
                 type="password"
                 required
                 minLength={6}
                 value={newPasswordInput}
                 onChange={(e) => setNewPasswordInput(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                placeholder="6+ characters"
+                className="wv-input"
               />
             </div>
 
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-start gap-2"
+                className="p-3 bg-error-paper border-2 border-error text-xs text-ink flex items-start gap-2"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-error" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -720,9 +693,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg transition-colors"
+              className="wv-btn wv-btn--primary w-full"
             >
-              {isSubmitting ? 'Updating Password...' : 'Reset Password & Sign In'}
+              {isSubmitting ? 'Updating password…' : 'Reset password and sign in'}
             </button>
 
             <div className="text-center pt-1">
@@ -732,21 +705,21 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   setMode('login');
                   onNavigate('/login');
                 }}
-                className="text-xs font-medium text-[#526362] hover:text-[#111919]"
+                className="text-xs font-medium text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
               >
-                ← Back to Sign In
+                Back to sign in
               </button>
             </div>
           </form>
         )}
 
-        <div className="pt-4 border-t border-[#E2E8E7] text-center">
+        <div className="pt-4 border-t border-rule text-center">
           <button
             type="button"
             onClick={() => onNavigate('/analyze')}
-            className="text-xs font-medium text-[#0B4F4A] hover:underline"
+            className="text-xs font-medium text-accent hover:underline cursor-pointer bg-transparent border-0 p-0"
           >
-            Inspect a public GitHub URL without signing in →
+            Open public URL inspector
           </button>
         </div>
       </div>

@@ -16,6 +16,8 @@ import {
   Users,
   Compass,
   SlidersHorizontal,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   UserProfileData,
@@ -24,9 +26,7 @@ import {
   PrimaryWorkspaceRole,
 } from '../types/workverify';
 import { apiFetch } from '../lib/apiClient';
-
 import { AppTheme } from '../lib/themeManager';
-import { Sun, Moon } from 'lucide-react';
 
 interface SettingsPrivacyViewProps {
   user: UserProfileData;
@@ -78,7 +78,6 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
   const [bio, setBio] = useState(user.bio);
   const [profileSavedToast, setProfileSavedToast] = useState(false);
 
-  // Email verification & password change state
   const [verifyCodeInput, setVerifyCodeInput] = useState(
     user.pendingVerificationPreviewCode || ''
   );
@@ -220,7 +219,7 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
       if (onUserUpdated && data.user) {
         onUserUpdated(data.user, data.auditLogs);
       }
-      setSecurityStatus('Email address verified!');
+      setSecurityStatus('Email address verified.');
     } catch (err: any) {
       setSecurityError(err.message || 'Verification failed.');
     } finally {
@@ -323,24 +322,16 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 1. Adaptive Workspace Role & Theme Appearance Preferences */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+      <section className="wv-surface p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="text-xs font-mono text-[#0B4F4A]">
-              Adaptive Workspace &amp; Appearance Configuration
-            </div>
-            <h2 className="text-lg font-bold text-[#111919] mt-0.5">
-              Active Workspace Role, Theme &amp; Multi-Role Switching
-            </h2>
-            <p className="text-xs text-[#526362] mt-1">
-              Primary role:{' '}
-              <strong className="text-[#111919] capitalize">
-                {user.onboarding?.primaryRole || 'developer'}
-              </strong>{' '}
-              · Active view:{' '}
-              <strong className="text-[#0B4F4A] capitalize">{user.activeRole}</strong> · Theme:{' '}
-              <strong className="text-[#0B4F4A] capitalize">{theme} Mode</strong>.
+          <div className="space-y-1">
+            <h1 className="text-xl font-extrabold text-ink">
+              Workspace role, theme, and privacy controls
+            </h1>
+            <p className="text-xs text-muted">
+              Primary role: <strong className="text-ink">{user.onboarding?.primaryRole || 'developer'}</strong> | Active view:{' '}
+              <strong className="text-accent">{user.activeRole}</strong> | Theme:{' '}
+              <strong className="text-ink">{theme}</strong>
             </p>
           </div>
 
@@ -349,17 +340,17 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#CBD5D4] bg-[#F8F9F8] text-[#111919] hover:bg-[#EEF6F5] inline-flex items-center gap-1.5 transition-colors"
+                className="wv-btn wv-btn--compact"
               >
                 {theme === 'dark' ? (
                   <>
-                    <Sun className="w-3.5 h-3.5 text-[#D97706]" />
-                    <span>Switch to Light Theme</span>
+                    <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Light mode</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-3.5 h-3.5 text-[#0B4F4A]" />
-                    <span>Switch to Dark Theme</span>
+                    <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Dark mode</span>
                   </>
                 )}
               </button>
@@ -377,14 +368,12 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                   key={roleKey}
                   type="button"
                   onClick={() => onSwitchWorkspaceRole && void onSwitchWorkspaceRole(roleKey)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg border inline-flex items-center gap-1.5 transition-colors ${
-                    isActive
-                      ? 'bg-[#0B4F4A] text-white border-[#0B4F4A]'
-                      : 'bg-[#F8F9F8] text-[#263333] border-[#CBD5D4] hover:bg-[#EEF6F5]'
+                  className={`px-3.5 py-2 wv-cell text-xs inline-flex items-center gap-1.5 ${
+                    isActive ? 'wv-cell--active' : ''
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{label} View</span>
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{label}</span>
                 </button>
               );
             })}
@@ -393,31 +382,29 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/onboarding')}
-                className="px-3.5 py-2 text-xs font-medium text-[#263333] bg-[#F2F5F4] hover:bg-[#E2E8E7] rounded-lg inline-flex items-center gap-1.5"
+                className="wv-btn wv-btn--compact"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Re-run Onboarding</span>
+                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Re-run onboarding</span>
               </button>
             )}
           </div>
         </div>
       </section>
 
-      {/* 2. Account Identity, Email Verification, Linked Sign-In Providers & Password Security */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8E7]">
+      <section className="wv-surface p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-ink">
           <div>
-            <h2 className="text-lg font-bold text-[#111919] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#0B4F4A]" />
-              <span>Authentication, Linked Identities &amp; Account Security</span>
+            <h2 className="text-lg font-extrabold text-ink flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-accent" aria-hidden="true" />
+              <span>Linked identities and account security</span>
             </h2>
-            <p className="text-xs text-[#526362] mt-1">
-              Canonical Account Email: <code className="font-mono text-[#111919]">{user.email}</code>{' '}
-              · Status:{' '}
+            <p className="text-xs text-muted mt-1">
+              Canonical email: <code className="text-ink font-extrabold">{user.email}</code> |{' '}
               {user.emailVerified ? (
-                <span className="font-semibold text-[#0B4F4A]">Verified Email</span>
+                <span className="font-extrabold text-success">Verified email</span>
               ) : (
-                <span className="font-semibold text-[#B45309]">Unverified Email</span>
+                <span className="wv-badge-amber">Unverified email</span>
               )}
             </p>
           </div>
@@ -425,25 +412,24 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
           <button
             type="button"
             onClick={handleStartGoogleOAuthPopup}
-            className="px-3.5 py-2 text-xs font-semibold text-[#111919] bg-[#F8F9F8] hover:bg-[#EEF6F5] border border-[#CBD5D4] rounded-lg inline-flex items-center gap-2 self-start"
+            className="wv-btn wv-btn--compact self-start"
           >
-            <span>Link Google Account</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Link Google account</span>
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Email Verification Banner if not verified yet */}
         {!user.emailVerified && (
           <form
             onSubmit={handleVerifyEmailNow}
-            className="p-4 bg-[#FBF7EE] border border-[#F3E3C3] rounded-xl space-y-3 text-xs"
+            className="p-4 bg-warn-paper border-2 border-ink space-y-3 text-xs"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="font-semibold text-[#92400E]">
-                Verify your email address ({user.email}) to enable safe cross-provider account linking
+              <div className="font-extrabold text-ink">
+                Verify {user.email} to enable safe cross-provider linking
               </div>
               {user.pendingVerificationPreviewCode && (
-                <span className="font-mono text-[#0B4F4A] font-semibold">
+                <span className="font-extrabold text-ink">
                   Code: {user.pendingVerificationPreviewCode}
                 </span>
               )}
@@ -451,49 +437,47 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <input
                 type="text"
+                aria-label="6-digit verification code"
                 required
                 value={verifyCodeInput}
                 onChange={(e) => setVerifyCodeInput(e.target.value)}
                 placeholder="6-digit verification code"
-                className="px-3 py-1.5 font-mono bg-white border border-[#CBD5D4] rounded-lg text-[#111919]"
+                className="wv-input wv-input--compact w-56"
               />
               <button
                 type="submit"
                 disabled={isUpdatingSecurity}
-                className="px-3.5 py-1.5 font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg"
+                className="wv-btn wv-btn--compact wv-btn--primary"
               >
-                Verify Email
+                Verify email
               </button>
               <button
                 type="button"
                 disabled={isUpdatingSecurity}
                 onClick={handleResendVerification}
-                className="px-3 py-1.5 font-medium text-[#263333] bg-white border border-[#CBD5D4] rounded-lg"
+                className="wv-btn wv-btn--compact"
               >
-                Resend Code
+                Resend code
               </button>
             </div>
           </form>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
-          {/* Linked Identities List */}
           <div className="space-y-3">
-            <div className="font-semibold text-[#111919]">
-              Linked Sign-In &amp; Data Providers ({user.linkedProviders?.length || 0})
+            <div className="font-extrabold text-ink">
+              Linked sign-in providers ({user.linkedProviders?.length || 0})
             </div>
-            <div className="divide-y divide-[#E2E8E7] border border-[#E2E8E7] rounded-xl overflow-hidden">
+            <div className="divide-y divide-rule border-2 border-ink bg-paper-3">
               {(user.linkedProviders || []).map((item) => (
                 <div
                   key={`${item.provider}_${item.providerId}`}
-                  className="p-3.5 bg-[#F8F9F8] flex items-center justify-between gap-3"
+                  className="p-3.5 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <div className="font-semibold text-[#111919] uppercase font-mono">
-                      {item.provider}
-                    </div>
-                    <div className="text-[#526362]">
-                      {item.displayName || item.email} ·{' '}
+                    <div className="font-extrabold text-ink">{item.provider}</div>
+                    <div className="text-muted">
+                      {item.displayName || item.email} |{' '}
                       {item.verified ? 'Verified' : 'Unverified'}
                     </div>
                   </div>
@@ -501,67 +485,62 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                     type="button"
                     disabled={isUpdatingSecurity}
                     onClick={() => void handleUnlinkProvider(item.provider)}
-                    className="px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] bg-white border border-[#FECACA] hover:bg-[#FEF2F2] rounded-md"
+                    className="wv-btn wv-btn--compact text-error border-error"
                   >
                     Unlink
                   </button>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-[#526362]">
-              Lockout protection is enforced: you cannot unlink your last remaining platform sign-in method.
+            <p className="text-xs text-muted">
+              Lockout protection keeps at least one active sign-in provider on your account.
             </p>
           </div>
 
-          {/* Password Update / Set Form */}
           <form onSubmit={handleChangePassword} className="space-y-3">
-            <div className="font-semibold text-[#111919] flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-[#0B4F4A]" />
-              <span>{user.hasPassword ? 'Change Account Password' : 'Set Account Password'}</span>
+            <div className="font-extrabold text-ink flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+              <span>{user.hasPassword ? 'Change account password' : 'Set account password'}</span>
             </div>
             {user.hasPassword && (
               <div>
-                <label
-                  htmlFor="sec-current-pw"
-                  className="block text-[11px] text-[#526362] mb-1"
-                >
-                  Current Password
+                <label htmlFor="sec-current-pw" className="block text-xs text-muted mb-1">
+                  Current password
                 </label>
                 <input
                   id="sec-current-pw"
+                  name="currentPassword"
                   type="password"
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-3 py-2 bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg"
+                  placeholder="Current password"
+                  className="wv-input wv-input--compact"
                 />
               </div>
             )}
             <div>
-              <label
-                htmlFor="sec-new-pw"
-                className="block text-[11px] text-[#526362] mb-1"
-              >
-                New Password (minimum 6 characters)
+              <label htmlFor="sec-new-pw" className="block text-xs text-muted mb-1">
+                New password (minimum 6 characters)
               </label>
               <input
                 id="sec-new-pw"
+                name="newPassword"
                 type="password"
                 required
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3 py-2 bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg"
+                placeholder="6+ characters"
+                className="wv-input wv-input--compact"
               />
             </div>
             <button
               type="submit"
               disabled={isUpdatingSecurity}
-              className="px-4 py-2 font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg"
+              className="wv-btn wv-btn--compact wv-btn--primary"
             >
-              {user.hasPassword ? 'Update Password' : 'Save Password'}
+              {user.hasPassword ? 'Update password' : 'Save password'}
             </button>
           </form>
         </div>
@@ -569,117 +548,111 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
         {securityError && (
           <div
             role="alert"
-            className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-center gap-2"
+            className="p-3 bg-error-paper border-2 border-error text-xs text-ink flex items-center gap-2"
           >
-            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <AlertTriangle className="w-4 h-4 shrink-0 text-error" aria-hidden="true" />
             <span>{securityError}</span>
           </div>
         )}
         {securityStatus && (
-          <div className="p-3 bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg text-xs text-[#0B4F4A]">
+          <div className="p-3 bg-success-paper border-2 border-success text-xs text-ink">
             {securityStatus}
           </div>
         )}
       </section>
 
-      {/* 3. GitHub Connection, OAuth & Live Public Repository Collector */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-6">
-        <div className="pb-4 border-b border-[#E2E8E7] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section className="wv-surface p-6 space-y-6">
+        <div className="pb-4 border-b-2 border-ink flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-[#111919]">
-              GitHub Authorization, Profile Sharing &amp; Privacy Controls
-            </h1>
-            <p className="mt-1 text-sm text-[#526362] max-w-3xl">
-              Manage your GitHub repository connection (read-only public scope), control public profile sharing, inspect your Supabase PostgreSQL persistence configuration, or exercise full disconnect and data deletion rights.
+            <h2 className="text-lg font-extrabold text-ink">
+              GitHub authorization and repository sync
+            </h2>
+            <p className="mt-1 text-xs text-muted max-w-3xl">
+              Manage read-only GitHub collection (<code>read:user public_repo</code>).
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleStartGitHubOAuthPopup}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Authorize via GitHub OAuth</span>
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleStartGitHubOAuthPopup}
+            className="wv-btn wv-btn--compact wv-btn--primary shrink-0"
+          >
+            <span>Authorize GitHub OAuth</span>
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
         </div>
 
         {oauthMessage && (
-          <div
-            role="status"
-            className="p-3.5 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg text-xs text-[#263333]"
-          >
+          <div role="status" className="wv-well p-3.5 text-xs text-ink">
             {oauthMessage}
           </div>
         )}
 
-        {/* Live Public GitHub Username Collector */}
         <form onSubmit={handleDirectUsernameSync} className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex-1 max-w-md">
               <label
                 htmlFor="github-username-input"
-                className="block text-xs font-semibold text-[#111919] mb-1"
+                className="block text-xs font-extrabold text-ink mb-1"
               >
-                Collect &amp; Verify Your Public GitHub Account (REST API)
+                Collect public GitHub account (REST API)
               </label>
               <input
                 id="github-username-input"
+                name="githubUsername"
                 type="text"
                 value={usernameInput}
                 onChange={(e) => {
                   setUsernameInput(e.target.value);
                   if (syncError) setSyncError(null);
                 }}
-                placeholder="Enter GitHub username (e.g., octocat, sindresorhus)..."
-                className="w-full px-3 py-2 text-xs font-mono bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A]"
+                placeholder="octocat"
+                className="wv-input wv-input--compact"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSyncing}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="wv-btn wv-btn--compact wv-btn--primary shrink-0"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              <span>{isSyncing ? 'Collecting from GitHub...' : 'Run Public Repo Collection'}</span>
+              <span>{isSyncing ? 'Collecting from GitHub…' : 'Run public repo collection'}</span>
             </button>
           </div>
           {syncError && (
-            <p role="alert" className="text-xs font-medium text-[#991B1B]">
+            <p role="alert" className="text-xs font-extrabold text-error">
               {syncError}
             </p>
           )}
-          <p className="text-[11px] text-[#526362]">
-            Scope: Read-only public repositories (<code className="font-mono">read:user public_repo</code>). WorkVerify never requests write access or private repository permissions.
+          <p className="text-xs text-muted">
+            Read-only public scope only. WorkVerify never writes to your repositories or reads private organizations.
           </p>
         </form>
       </section>
 
-      {/* 4. Public Profile Visibility & Sharing Governance */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+      <section className="wv-surface p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#111919]">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-ink">
               {user.isPublicProfile ? (
                 <>
-                  <Share2 className="w-4 h-4 text-[#0B4F4A]" />
-                  <span>Public Shareable Profile Enabled</span>
+                  <Share2 className="w-4 h-4 text-accent" aria-hidden="true" />
+                  <span>Public shareable profile active</span>
                 </>
               ) : (
                 <>
-                  <Lock className="w-4 h-4 text-[#D97706]" />
-                  <span>Profile Private by Default</span>
+                  <Lock className="w-4 h-4 text-ink" aria-hidden="true" />
+                  <span>Profile private by default</span>
                 </>
               )}
             </div>
-            <p className="mt-1 text-xs text-[#526362] max-w-2xl">
-              Your WorkVerify profile is private by default. When you publish your profile, external recruiters can view your verified dossier at <code className="font-mono text-[#111919]">/profile/{user.profileSlug}</code>.
+            <p className="text-xs text-muted max-w-2xl">
+              When published, external reviewers inspect your verified dossier at{' '}
+              <code className="text-ink">/profile/{user.profileSlug}</code>.
             </p>
           </div>
 
@@ -689,17 +662,17 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#263333] bg-[#F2F5F4] hover:bg-[#E2E8E7] rounded-lg transition-colors"
+                  className="wv-btn wv-btn--compact"
                 >
                   {copiedShareLink ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#0B4F4A]" />
-                      <span>Copied Link</span>
+                      <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                      <span>Copied link</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Shareable URL</span>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy share link</span>
                     </>
                   )}
                 </button>
@@ -707,10 +680,10 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                   href={`/profile/${encodeURIComponent(user.profileSlug)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B4F4A] bg-[#EEF6F5] border border-[#CBE0DD] hover:bg-[#DDECE9] rounded-lg transition-colors"
+                  className="wv-btn wv-btn--compact no-underline"
                 >
-                  <span>Preview Public Profile</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Preview public profile</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </>
             )}
@@ -718,94 +691,83 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
             <button
               type="button"
               onClick={() => void onUpdateProfileMeta({ isPublicProfile: !user.isPublicProfile })}
-              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
-                user.isPublicProfile
-                  ? 'bg-[#F2F5F4] text-[#111919] hover:bg-[#E2E8E7]'
-                  : 'bg-[#0B4F4A] text-white hover:bg-[#0F6660]'
+              className={`wv-btn wv-btn--compact ${
+                user.isPublicProfile ? '' : 'wv-btn--primary'
               }`}
             >
-              {user.isPublicProfile ? 'Unpublish Profile (Make Private)' : 'Publish Shareable Profile'}
+              {user.isPublicProfile ? 'Unpublish profile' : 'Publish shareable profile'}
             </button>
           </div>
         </div>
       </section>
 
-      {/* 5. Developer Profile Metadata Editor */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6">
-        <h2 className="text-base font-bold text-[#111919] mb-4">
-          Profile Details
-        </h2>
+      <section className="wv-surface p-6 space-y-4">
+        <h2 className="text-base font-extrabold text-ink">Profile details</h2>
         <form onSubmit={handleSaveProfileDetails} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
-            <label htmlFor="dev-fullname" className="block font-semibold text-[#263333] mb-1">
-              Full Name
+            <label htmlFor="dev-fullname" className="block font-extrabold text-ink mb-1">
+              Full name
             </label>
             <input
               id="dev-fullname"
+              name="fullName"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919]"
+              className="wv-input wv-input--compact"
             />
           </div>
           <div>
-            <label htmlFor="dev-roletitle" className="block font-semibold text-[#263333] mb-1">
-              Role / Headline
+            <label htmlFor="dev-roletitle" className="block font-extrabold text-ink mb-1">
+              Role / headline
             </label>
             <input
               id="dev-roletitle"
+              name="roleTitle"
               type="text"
               value={roleTitle}
               onChange={(e) => setRoleTitle(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919]"
+              className="wv-input wv-input--compact"
             />
           </div>
           <div className="md:col-span-2">
-            <label htmlFor="dev-bio" className="block font-semibold text-[#263333] mb-1">
-              Engineering / Hiring Summary
+            <label htmlFor="dev-bio" className="block font-extrabold text-ink mb-1">
+              Engineering / hiring summary
             </label>
             <input
               id="dev-bio"
+              name="bio"
               type="text"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919]"
+              className="wv-input wv-input--compact"
             />
           </div>
           <div className="md:col-span-2 flex items-center gap-3">
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              Save Profile Metadata
+            <button type="submit" className="wv-btn wv-btn--compact wv-btn--primary">
+              Save profile metadata
             </button>
             {profileSavedToast && (
-              <span className="text-xs font-medium text-[#0B4F4A]">
-                Profile metadata saved.
-              </span>
+              <span className="text-xs font-extrabold text-success">Profile metadata saved.</span>
             )}
           </div>
         </form>
       </section>
 
-      {/* 6. Supabase PostgreSQL Database Configuration & Schema Inspector */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+      <section className="wv-surface p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-[#111919] flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#0B4F4A]" aria-hidden="true" />
-              <span>Supabase PostgreSQL Persistence Layer</span>
+            <h2 className="text-base font-extrabold text-ink flex items-center gap-2">
+              <Database className="w-4 h-4 text-accent" aria-hidden="true" />
+              <span>Supabase PostgreSQL persistence layer</span>
             </h2>
-            <p className="mt-1 text-xs text-[#526362]">
+            <p className="mt-1 text-xs text-muted">
               Mode:{' '}
-              <span className="font-mono font-medium text-[#111919]">
+              <span className="font-extrabold text-ink">
                 {supabaseStatus?.authMode || 'Supabase PostgreSQL Adapter'}
               </span>
               {supabaseStatus?.projectUrl && (
-                <span>
-                  {' '}
-                  · Endpoint: <code className="font-mono">{supabaseStatus.projectUrl}</code>
-                </span>
+                <span> | Endpoint: <code>{supabaseStatus.projectUrl}</code></span>
               )}
             </p>
           </div>
@@ -813,27 +775,27 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
           <button
             type="button"
             onClick={handleLoadSchema}
-            className="px-3.5 py-2 text-xs font-semibold text-[#263333] bg-[#F2F5F4] hover:bg-[#E2E8E7] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="wv-btn wv-btn--compact shrink-0"
           >
-            {showSchemaModal ? 'View Supabase SQL Schema' : 'Inspect Supabase DDL (schema.sql)'}
+            {showSchemaModal ? 'View Supabase SQL schema' : 'Inspect Supabase DDL'}
           </button>
         </div>
 
         {showSchemaModal && (
-          <div className="p-4 bg-[#F8F9F8] border border-[#E2E8E7] text-[#111919] rounded-xl space-y-3">
+          <div className="wv-well p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#0B4F4A] font-semibold">
-                supabase/schema.sql — Run in Supabase SQL Editor
+              <span className="text-xs font-extrabold text-ink">
+                supabase/schema.sql
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopySchema}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white border border-[#CBD5D4] hover:bg-[#EEF6F5] text-[#111919] rounded-md"
+                  className="wv-btn wv-btn--compact"
                 >
                   {copiedSchema ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#0B4F4A]" aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
                       <span>Copied SQL</span>
                     </>
                   ) : (
@@ -846,27 +808,26 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSchemaModal(false)}
-                  className="px-2.5 py-1 text-xs font-medium bg-white border border-[#CBD5D4] hover:bg-[#F2F5F4] text-[#526362] rounded-md"
+                  className="wv-btn wv-btn--compact"
                 >
                   Close
                 </button>
               </div>
             </div>
-            <pre className="text-[11px] font-mono overflow-x-auto max-h-64 text-[#263333]">
-              {schemaSql || 'Loading schema...'}
+            <pre className="text-xs overflow-x-auto max-h-64 text-ink-2">
+              {schemaSql || 'Loading schema…'}
             </pre>
           </div>
         )}
       </section>
 
-      {/* 7. Disconnect GitHub & Full Account Data Deletion */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <section className="wv-surface p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Disconnect GitHub &amp; Data Deletion Controls
+          <h2 className="text-base font-extrabold text-ink">
+            Disconnect GitHub and data deletion
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Disconnecting GitHub immediately revokes stored OAuth tokens and unpublishes shared recruiter links. Deleting account data purges all stored repositories, commit attributions, job descriptions, and skill assessments.
+          <p className="mt-1 text-xs text-muted">
+            Disconnecting revokes OAuth tokens and hides shared profile links. Deleting purges stored repositories, commit attributions, job descriptions, and skill assessments.
           </p>
         </div>
 
@@ -875,24 +836,24 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
             type="button"
             disabled={!user.githubConnected}
             onClick={() => void onDisconnectGitHub()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="wv-btn wv-btn--compact"
           >
             <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Disconnect GitHub Access</span>
+            <span>Disconnect GitHub access</span>
           </button>
 
           {!confirmDeleteOpen ? (
             <button
               type="button"
               onClick={() => setConfirmDeleteOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="wv-btn wv-btn--compact border-error text-error"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Delete Stored Account Data</span>
+              <span>Delete account data</span>
             </button>
           ) : (
-            <div className="inline-flex items-center gap-2 p-1.5 bg-rose-50 border border-rose-200 rounded-lg">
-              <span className="text-xs font-semibold text-rose-800 px-2">
+            <div className="inline-flex flex-wrap items-center gap-2 p-2 bg-error-paper border-2 border-error">
+              <span className="text-xs font-extrabold text-ink px-1">
                 Confirm permanent purge?
               </span>
               <button
@@ -901,14 +862,14 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                   await onDeleteAccountData();
                   setConfirmDeleteOpen(false);
                 }}
-                className="px-3 py-1 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-md whitespace-nowrap shrink-0"
+                className="wv-btn wv-btn--compact border-error text-error font-extrabold"
               >
-                Confirm Delete All Data
+                Delete all data
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteOpen(false)}
-                className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md whitespace-nowrap shrink-0"
+                className="wv-btn wv-btn--compact"
               >
                 Cancel
               </button>
@@ -917,58 +878,57 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
         </div>
       </section>
 
-      {/* 8. Operations, Rate-Limit & Privacy Audit Log */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-200">
-          <h2 className="text-sm font-bold text-slate-900">
-            Operations, Rate-Limit &amp; Privacy Audit Log
+      <section className="wv-surface overflow-hidden">
+        <div className="p-4 border-b-2 border-ink bg-paper-2">
+          <h2 className="text-sm font-extrabold text-ink">
+            Operations, rate limit, and privacy audit log
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full wv-table text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
+              <tr className="bg-paper-2">
                 <th className="py-2.5 px-4">Timestamp</th>
                 <th className="py-2.5 px-3">Operation</th>
                 <th className="py-2.5 px-3">Status</th>
                 <th className="py-2.5 px-3">Details</th>
-                <th className="py-2.5 px-4 text-right">API Rate Limit</th>
+                <th className="py-2.5 px-4 text-right">Rate limit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody>
               {auditLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-6 px-4 text-center text-xs text-slate-500">
+                  <td colSpan={5} className="py-6 px-4 text-center text-xs text-muted">
                     No operations recorded yet in this session.
                   </td>
                 </tr>
               ) : (
                 auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50">
-                    <td className="py-3 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-paper">
+                    <td className="py-3 px-4 num text-muted whitespace-nowrap">
                       {log.createdAt.slice(0, 19).replace('T', ' ')}
                     </td>
-                    <td className="py-3 px-3 font-mono font-semibold text-slate-800 whitespace-nowrap">
+                    <td className="py-3 px-3 font-extrabold text-ink whitespace-nowrap">
                       {log.action}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span
                         className={
                           log.status === 'SUCCESS'
-                            ? 'text-emerald-700 font-semibold'
+                            ? 'wv-badge-accent'
                             : log.status === 'WARNING'
-                            ? 'text-amber-700 font-semibold'
-                            : 'text-rose-700 font-semibold'
+                            ? 'wv-badge-amber'
+                            : 'inline-flex px-2 py-0.5 bg-error-paper text-error border border-error font-extrabold'
                         }
                       >
                         {log.status}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-slate-700">{log.details}</td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <td className="py-3 px-3 text-ink-2">{log.details}</td>
+                    <td className="py-3 px-4 text-right num text-muted whitespace-nowrap">
                       {log.rateLimitRemaining !== undefined
                         ? `${log.rateLimitRemaining} rem`
-                        : '—'}
+                        : 'N/A'}
                     </td>
                   </tr>
                 ))

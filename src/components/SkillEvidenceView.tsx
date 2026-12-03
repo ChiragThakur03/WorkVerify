@@ -32,30 +32,30 @@ export function renderBandIndicator(band: EvidenceBand) {
   switch (band) {
     case 'Strong Evidence':
       return (
-        <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B4F4A] whitespace-nowrap">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#0B4F4A]" aria-hidden="true" />
-          <span>Strong Evidence</span>
+        <span className="wv-badge-accent whitespace-nowrap">
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Strong evidence</span>
         </span>
       );
     case 'Moderate Evidence':
       return (
-        <span className="inline-flex items-center gap-1.5 font-semibold text-[#188078] whitespace-nowrap">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#188078]" aria-hidden="true" />
-          <span>Moderate Evidence</span>
+        <span className="wv-badge-ink whitespace-nowrap">
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Moderate evidence</span>
         </span>
       );
     case 'Weak Evidence':
       return (
-        <span className="inline-flex items-center gap-1.5 font-medium text-[#B45309] whitespace-nowrap">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-[#D97706]" aria-hidden="true" />
-          <span>Weak Evidence</span>
+        <span className="wv-badge-amber whitespace-nowrap">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Weak evidence</span>
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 font-medium text-[#526362] whitespace-nowrap">
-          <XCircle className="w-4 h-4 shrink-0 text-[#526362]" aria-hidden="true" />
-          <span>Insufficient Evidence</span>
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs bg-paper-2 border border-rule text-muted whitespace-nowrap">
+          <XCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Insufficient evidence</span>
         </span>
       );
   }
@@ -125,7 +125,7 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
       return;
     }
     if (user.claimedSkills.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
-      setClaimError(`"${trimmed}" is already in your claimed skills list.`);
+      setClaimError(`“${trimmed}” is already in your claimed skills list.`);
       return;
     }
 
@@ -183,21 +183,21 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
 
   if (!user.githubConnected || user.normalizedRepositories.length === 0) {
     return (
-      <div className="bg-white border border-[#E2E8E7] rounded-xl p-8">
+      <div className="wv-surface p-8">
         <div className="max-w-2xl space-y-3">
-          <h2 className="text-xl font-bold text-[#111919]">
-            No GitHub Evidence Connected Yet
+          <h2 className="text-xl font-extrabold text-ink">
+            No GitHub evidence connected yet
           </h2>
-          <p className="text-sm text-[#526362] leading-relaxed">
-            Connect a GitHub account in Settings or analyze a public GitHub URL to inspect skill verification.
+          <p className="text-sm text-muted leading-relaxed">
+            Connect a GitHub account in Settings or inspect a public URL to examine skill evidence.
           </p>
           <div className="pt-2">
             <button
               type="button"
               onClick={() => onNavigateTab('settings')}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors"
+              className="wv-btn wv-btn--compact wv-btn--primary"
             >
-              Configure GitHub Connection
+              Configure GitHub connection
             </button>
           </div>
         </div>
@@ -207,26 +207,22 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Essential Top Analysis Summary */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-[#E2E8E7]">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#526362]">
-              <span className="font-semibold text-[#111919]">{user.fullName}</span>
-              <span>·</span>
-              <span className="font-mono text-[#0B4F4A]">@{user.githubUsername}</span>
-              <span>·</span>
+      <section className="wv-surface p-6 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b-2 border-ink">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+              <span className="font-extrabold text-ink">{user.fullName}</span>
+              <span className="text-accent font-extrabold">@{user.githubUsername}</span>
               <span>{user.roleTitle}</span>
-              <span>·</span>
-              <span className="font-mono">
+              <span className="num">
                 Assessed{' '}
                 {user.lastAnalyzedAt
                   ? new Date(user.lastAnalyzedAt).toISOString().slice(0, 10)
                   : 'N/A'}
               </span>
             </div>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111919]">
-              Skill Claim &amp; Work Evidence Verification
+            <h1 className="text-2xl font-extrabold text-ink">
+              Skill claim and code evidence ledger
             </h1>
           </div>
 
@@ -235,110 +231,93 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
               type="button"
               onClick={() => onSyncGitHub(user.githubUsername)}
               disabled={isSyncing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#263333] bg-[#F2F5F4] hover:bg-[#E2E8E7] rounded-lg transition-colors"
+              className="wv-btn wv-btn--compact"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              <span>{isSyncing ? 'Refreshing...' : 'Refresh Evidence'}</span>
+              <span>{isSyncing ? 'Refreshing…' : 'Refresh evidence'}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab('recruiter')}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors"
+              className="wv-btn wv-btn--compact wv-btn--primary"
             >
-              Open Recruiter Dossier
+              Open recruiter dossier
             </button>
           </div>
         </div>
 
-        {/* Clean 4-Metric Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
-          <div>
-            <div className="text-[#526362]">Claimed Skills</div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#111919]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-2 border-ink divide-y sm:divide-y-0 sm:divide-x-2 divide-ink text-xs">
+          <div className="p-4">
+            <div className="text-muted">Claimed skills</div>
+            <div className="mt-1 text-2xl font-extrabold num text-ink">
               {user.claimedSkills.length}
             </div>
-            <div className="mt-0.5 text-[#526362]">
-              <span className="font-mono font-semibold text-[#0B4F4A]">
-                {strongClaimsCount}
-              </span>{' '}
-              strong ·{' '}
-              <span className="font-mono font-semibold text-[#B45309]">
-                {insufficientClaimsCount}
-              </span>{' '}
-              weak/insufficient
+            <div className="mt-1 text-muted num">
+              {strongClaimsCount} strong, {insufficientClaimsCount} weak
             </div>
           </div>
 
-          <div>
-            <div className="text-[#526362]">Analyzed Repositories</div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#111919]">
+          <div className="p-4">
+            <div className="text-muted">Analyzed repositories</div>
+            <div className="mt-1 text-2xl font-extrabold num text-ink">
               {user.normalizedRepositories.length}
             </div>
-            <div className="mt-0.5 text-[#526362]">
-              <span className="font-mono font-semibold text-[#0B4F4A]">
-                {originalReposCount}
-              </span>{' '}
-              original ·{' '}
-              <span className="font-mono font-semibold text-[#B45309]">
-                {forkedReposCount}
-              </span>{' '}
-              forks isolated
+            <div className="mt-1 text-muted num">
+              {originalReposCount} original, {forkedReposCount} forks isolated
             </div>
           </div>
 
-          <div>
-            <div className="text-[#526362]">Attributed Commits</div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#111919]">
+          <div className="p-4">
+            <div className="text-muted">Attributed commits</div>
+            <div className="mt-1 text-2xl font-extrabold num text-ink">
               {user.normalizedRepositories.reduce(
                 (acc, r) => acc + r.candidateAttributedCommits,
                 0
               )}
             </div>
-            <div className="mt-0.5 text-[#526362]">
-              <span className="font-mono font-semibold text-[#0B4F4A]">
-                {user.normalizedRepositories.reduce(
-                  (acc, r) => acc + r.substantiveAttributedCommits,
-                  0
-                )}
-              </span>{' '}
+            <div className="mt-1 text-muted num">
+              {user.normalizedRepositories.reduce(
+                (acc, r) => acc + r.substantiveAttributedCommits,
+                0
+              )}{' '}
               substantive source commits
             </div>
           </div>
 
-          <div>
-            <div className="text-[#526362]">Sharing Visibility</div>
-            <div className="mt-1 text-base font-bold text-[#111919]">
-              {user.isPublicProfile ? 'Published Link' : 'Private Workspace'}
+          <div className="p-4 wv-plate border-0">
+            <div className="text-plate-muted">Profile visibility</div>
+            <div className="mt-1 text-base font-extrabold text-plate-ink">
+              {user.isPublicProfile ? 'Published link' : 'Private workspace'}
             </div>
-            <div className="mt-0.5 text-[#526362] font-mono truncate">
+            <div className="mt-1 text-plate-muted truncate">
               /profile/{user.profileSlug}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Claimed Skills Input Bar */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+      <section className="wv-surface p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-[#111919]">
-              Claimed Technical Skills
+            <h2 className="text-base font-extrabold text-ink">
+              Claimed technical skills
             </h2>
-            <p className="text-xs text-[#526362]">
-              Select or add skills you claim on your resume to verify how strongly your repositories support them.
+            <p className="text-xs text-muted">
+              Select or enter skills listed on your resume to verify repository support.
             </p>
           </div>
 
           <form onSubmit={handleAddSkillClaim} className="flex items-center gap-2 w-full lg:w-auto">
             <div className="flex-1 lg:w-64">
               <label htmlFor="skill-claim-input" className="sr-only">
-                Add Claimed Technical Skill
+                Add claimed technical skill
               </label>
               <input
                 id="skill-claim-input"
+                name="skillName"
                 type="text"
                 list="supported-skills-datalist"
                 value={newSkillInput}
@@ -346,8 +325,8 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                   setNewSkillInput(e.target.value);
                   if (claimError) setClaimError(null);
                 }}
-                placeholder="e.g., React, Python, Node.js..."
-                className="w-full px-3 py-2 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A]"
+                placeholder="React, Python, Node.js…"
+                className="wv-input wv-input--compact"
               />
               <datalist id="supported-skills-datalist">
                 {supportedCatalog.map((item) => (
@@ -360,21 +339,21 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
             <button
               type="submit"
               disabled={isUpdatingClaims}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg transition-colors shrink-0"
+              className="wv-btn wv-btn--compact wv-btn--primary shrink-0"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Verify Claim</span>
+              <span>Verify claim</span>
             </button>
           </form>
         </div>
 
         {claimError && (
-          <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+          <p role="alert" className="text-xs font-extrabold text-error">
             {claimError}
           </p>
         )}
 
-        <div className="pt-3 border-t border-[#E2E8E7] flex flex-wrap items-center gap-2">
+        <div className="pt-3 border-t border-rule flex flex-wrap items-center gap-2">
           {supportedCatalog.map((cat) => {
             const isClaimed = user.claimedSkills.some(
               (s) => s.toLowerCase() === cat.name.toLowerCase()
@@ -386,10 +365,8 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                 disabled={isUpdatingClaims}
                 onClick={() => handleQuickClaimToggle(cat.name)}
                 aria-pressed={isClaimed}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                  isClaimed
-                    ? 'bg-[#0B4F4A] text-white'
-                    : 'bg-[#F2F5F4] text-[#263333] hover:bg-[#E2E8E7]'
+                className={`px-2.5 py-1.5 wv-cell text-xs inline-flex items-center gap-1.5 ${
+                  isClaimed ? 'wv-cell--active' : ''
                 }`}
               >
                 {isClaimed ? (
@@ -404,27 +381,26 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
         </div>
       </section>
 
-      {/* Two-Column Split: Left = Skill Evidence Table, Right = Deterministic Evidence Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 bg-white border border-[#E2E8E7] rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-[#E2E8E7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-1 p-1 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg overflow-x-auto">
+        <div className="lg:col-span-7 wv-surface overflow-hidden">
+          <div className="p-4 border-b-2 border-ink flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-paper-2">
+            <div className="inline-flex border-2 border-ink divide-x-2 divide-ink overflow-x-auto">
               {(
                 [
                   ['all', `All (${user.skillAssessments.length})`],
                   ['claimed', `Claimed (${user.claimedSkills.length})`],
-                  ['strong', 'Strong / Moderate'],
-                  ['insufficient', 'Weak / Insufficient'],
+                  ['strong', 'Strong / moderate'],
+                  ['insufficient', 'Weak / none'],
                 ] as const
               ).map(([mode, label]) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setFilterMode(mode)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                     filterMode === mode
-                      ? 'bg-[#0B4F4A] text-white'
-                      : 'text-[#526362] hover:text-[#111919]'
+                      ? 'bg-plate text-plate-ink font-extrabold'
+                      : 'bg-paper-3 text-ink font-medium hover:bg-paper'
                   }`}
                 >
                   {label}
@@ -434,7 +410,7 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
 
             <div className="relative w-full sm:w-48">
               <Search
-                className="w-3.5 h-3.5 text-[#526362] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -442,24 +418,24 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                 aria-label="Filter assessed skills"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search skill..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A]"
+                placeholder="Filter skills…"
+                className="wv-input wv-input--compact pl-8"
               />
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full wv-table text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8E7] bg-[#F8F9F8] text-[11px] font-semibold text-[#526362]">
-                  <th className="py-3 px-4 whitespace-nowrap">Skill &amp; Claim</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Evidence Band</th>
-                  <th className="py-3 px-2.5 text-right whitespace-nowrap">Score</th>
-                  <th className="py-3 px-2.5 text-right whitespace-nowrap">Repos / Commits</th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">Action</th>
+                <tr className="bg-paper-2 text-xs">
+                  <th className="py-3 px-4">Skill and claim</th>
+                  <th className="py-3 px-2.5">Evidence band</th>
+                  <th className="py-3 px-2.5 text-right">Score</th>
+                  <th className="py-3 px-2.5 text-right">Repos / commits</th>
+                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8E7] text-xs">
+              <tbody className="text-xs">
                 {filteredAssessments.map((item) => {
                   const isSelected =
                     activeAssessment?.skillName.toLowerCase() === item.skillName.toLowerCase();
@@ -473,42 +449,34 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                     <tr
                       key={item.skillName}
                       onClick={() => setSelectedSkillName(item.skillName)}
-                      className={`cursor-pointer transition-colors ${
-                        isSelected ? 'bg-[#EEF6F5]' : 'hover:bg-[#F8F9F8]'
+                      className={`cursor-pointer ${
+                        isSelected ? 'bg-paper-2' : 'hover:bg-paper'
                       }`}
                     >
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="font-semibold text-[#111919]">{item.skillName}</div>
-                        <div className="mt-0.5 text-[11px] text-[#526362]">
-                          <span>{item.category}</span>
-                          <span> · </span>
-                          <span
-                            className={
-                              item.claimedByUser ? 'text-[#0B4F4A] font-medium' : 'text-[#526362]'
-                            }
-                          >
-                            {item.claimedByUser ? 'Claimed' : 'Detected'}
-                          </span>
+                        <div className="font-extrabold text-ink">{item.skillName}</div>
+                        <div className="mt-0.5 text-xs text-muted">
+                          {item.category} | {item.claimedByUser ? 'Claimed' : 'Detected'}
                         </div>
                       </td>
                       <td className="py-3.5 px-2.5 whitespace-nowrap">
                         {renderBandIndicator(item.evidenceBand)}
                       </td>
-                      <td className="py-3.5 px-2.5 text-right font-mono tabular-nums font-semibold text-[#111919] whitespace-nowrap">
+                      <td className="py-3.5 px-2.5 text-right num font-extrabold text-ink whitespace-nowrap">
                         {item.evidenceScore}/100
                       </td>
-                      <td className="py-3.5 px-2.5 text-right font-mono tabular-nums text-[#526362] whitespace-nowrap">
-                        {originalRepoMatches}r · {totalCommits}c
+                      <td className="py-3.5 px-2.5 text-right num text-muted whitespace-nowrap">
+                        {originalRepoMatches}r / {totalCommits}c
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                        <div className="inline-flex items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedSkillName(item.skillName);
                             }}
-                            className="px-2.5 py-1 text-xs font-medium text-[#0B4F4A] bg-white border border-[#CBD5D4] rounded-md hover:bg-[#EEF6F5]"
+                            className="wv-btn wv-btn--compact"
                           >
                             Inspect
                           </button>
@@ -520,7 +488,7 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                                 e.stopPropagation();
                                 void handleRemoveSkillClaim(item.skillName);
                               }}
-                              className="p-1 text-[#526362] hover:text-[#B91C1C] rounded-md"
+                              className="p-1.5 text-muted hover:text-error cursor-pointer bg-transparent border-0"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -535,63 +503,61 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
           </div>
         </div>
 
-        {/* Right 5 Columns: Explainable Skill Evidence Inspector */}
-        <div className="lg:col-span-5 bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-6">
+        <div className="lg:col-span-5 wv-surface p-6 space-y-6">
           {activeAssessment ? (
             <>
-              <div className="pb-4 border-b border-[#E2E8E7]">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#526362]">
+              <div className="pb-4 border-b-2 border-ink space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs text-muted">
                   <span>
-                    {activeAssessment.category} ·{' '}
-                    {activeAssessment.claimedByUser ? 'Claimed by Developer' : 'System Detected'}
+                    {activeAssessment.category} |{' '}
+                    {activeAssessment.claimedByUser ? 'Claimed' : 'Detected'}
                   </span>
-                  <span className="font-mono font-semibold text-[#0B4F4A]">
+                  <span className="font-extrabold text-accent num">
                     Score: {activeAssessment.evidenceScore}/100
                   </span>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-4">
-                  <h3 className="text-xl font-bold text-[#111919]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-xl font-extrabold text-ink">
                     {activeAssessment.skillName}
                   </h3>
                   {renderBandIndicator(activeAssessment.evidenceBand)}
                 </div>
               </div>
 
-              {/* 5-Part Evidence Meters */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#111919]">
-                  <span>5-Signal Evidence Breakdown</span>
-                  <span className="font-mono text-[#526362]">
+                <div className="flex items-center justify-between text-xs font-extrabold text-ink">
+                  <span>Five-signal evidence breakdown</span>
+                  <span className="num text-muted">
                     {activeAssessment.breakdown.totalScore} / 100 pts
                   </span>
                 </div>
                 <div className="space-y-2.5">
                   <EvidenceMeterBar
-                    label="1. Manifest & Language Metadata"
+                    label="1. Manifest metadata"
                     score={activeAssessment.breakdown.manifestSignal}
                     max={15}
                     tone="muted"
                   />
                   <EvidenceMeterBar
-                    label="2. Non-Vendor Source Files"
+                    label="2. Non-vendor source files"
                     score={activeAssessment.breakdown.sourceFilesSignal}
                     max={25}
                     tone="teal"
                   />
                   <EvidenceMeterBar
-                    label="3. Attributed Substantive Commits"
+                    label="3. Attributed commits"
                     score={activeAssessment.breakdown.attributedWorkSignal}
                     max={30}
                     tone="teal"
                   />
                   <EvidenceMeterBar
-                    label="4. Multi-Repository Consistency"
+                    label="4. Multi-repo consistency"
                     score={activeAssessment.breakdown.multiRepoConsistency}
                     max={15}
                     tone="muted"
                   />
                   <EvidenceMeterBar
-                    label="5. Activity Span & Recency"
+                    label="5. Activity span and recency"
                     score={activeAssessment.breakdown.recencyAndContinuity}
                     max={15}
                     tone="amber"
@@ -599,18 +565,15 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                 </div>
               </div>
 
-              {/* Supporting & Missing Evidence */}
-              <div className="pt-4 border-t border-[#E2E8E7] space-y-4 text-xs">
+              <div className="pt-4 border-t border-rule space-y-4 text-xs">
                 {activeAssessment.positiveSignals.length > 0 && (
                   <div>
-                    <h4 className="font-semibold text-[#0B4F4A] mb-2">
-                      Supporting Evidence
-                    </h4>
-                    <ul className="space-y-1.5 text-[#263333]">
+                    <h4 className="font-extrabold text-ink mb-2">Supporting evidence</h4>
+                    <ul className="space-y-1.5 text-ink-2 list-none m-0 p-0">
                       {activeAssessment.positiveSignals.map((sig, i) => (
                         <li key={i} className="flex items-start gap-2">
                           <CheckCircle2
-                            className="w-3.5 h-3.5 text-[#0B4F4A] shrink-0 mt-0.5"
+                            className="w-3.5 h-3.5 text-success shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>{sig}</span>
@@ -622,14 +585,12 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
 
                 {activeAssessment.missingOrWeakSignals.length > 0 && (
                   <div>
-                    <h4 className="font-semibold text-[#B45309] mb-2">
-                      Missing or Weak Signals
-                    </h4>
-                    <ul className="space-y-1.5 text-[#526362]">
+                    <h4 className="font-extrabold text-ink mb-2">Missing or weak signals</h4>
+                    <ul className="space-y-1.5 text-muted list-none m-0 p-0">
                       {activeAssessment.missingOrWeakSignals.map((sig, i) => (
                         <li key={i} className="flex items-start gap-2">
                           <AlertTriangle
-                            className="w-3.5 h-3.5 text-[#D97706] shrink-0 mt-0.5"
+                            className="w-3.5 h-3.5 text-ink shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>{sig}</span>
@@ -640,17 +601,16 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                 )}
               </div>
 
-              {/* Supporting Repositories */}
-              <div className="pt-4 border-t border-[#E2E8E7] text-xs">
-                <h4 className="font-semibold text-[#111919] mb-2.5">
-                  Supporting Repositories ({activeAssessment.supportingRepos.length})
+              <div className="pt-4 border-t border-rule text-xs">
+                <h4 className="font-extrabold text-ink mb-2.5">
+                  Supporting repositories ({activeAssessment.supportingRepos.length})
                 </h4>
                 {activeAssessment.supportingRepos.length === 0 ? (
-                  <p className="text-[#526362]">
+                  <p className="text-muted">
                     No repositories in this profile contain signals for {activeAssessment.skillName}.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#E2E8E7]">
+                  <div className="divide-y divide-rule">
                     {activeAssessment.supportingRepos.map((repo) => (
                       <div key={repo.fullName} className="py-2.5">
                         <div className="flex items-center gap-2">
@@ -658,24 +618,22 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                             href={repo.htmlUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-mono font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                            className="font-extrabold text-accent hover:underline inline-flex items-center gap-1"
                           >
                             <span>{repo.repoName}</span>
                             <ExternalLink className="w-3 h-3" aria-hidden="true" />
                           </a>
                           {repo.isFork && (
-                            <span className="text-[11px] font-medium text-[#B45309]">
-                              · Forked (Isolated)
-                            </span>
+                            <span className="wv-badge-amber">Forked (isolated)</span>
                           )}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#526362] font-mono">
+                        <div className="mt-1 text-xs text-muted num">
                           {repo.matchingFilesCount > 0
                             ? `${repo.matchingFilesCount} code files`
                             : repo.manifestNames.length > 0
                             ? `manifest: ${repo.manifestNames[0]}`
                             : '0 code files'}{' '}
-                          · {repo.attributedCommitsCount} commits
+                          | {repo.attributedCommitsCount} commits
                         </div>
                       </div>
                     ))}
@@ -683,46 +641,39 @@ export const SkillEvidenceView: React.FC<SkillEvidenceViewProps> = ({
                 )}
               </div>
 
-              {/* Verifiable Commit Links */}
               {activeAssessment.supportingCommits.length > 0 && (
-                <div className="pt-4 border-t border-[#E2E8E7] text-xs">
-                  <h4 className="font-semibold text-[#111919] mb-2">
-                    Attributed Commits
-                  </h4>
+                <div className="pt-4 border-t border-rule text-xs">
+                  <h4 className="font-extrabold text-ink mb-2">Attributed commits</h4>
                   <div className="space-y-2">
                     {activeAssessment.supportingCommits.slice(0, 4).map((c) => (
-                      <div
-                        key={c.sha}
-                        className="p-2.5 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#526362] font-mono">
+                      <div key={c.sha} className="wv-well p-2.5">
+                        <div className="flex items-center justify-between gap-2 text-xs text-muted num">
                           <a
                             href={c.htmlUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                            className="font-extrabold text-accent hover:underline inline-flex items-center gap-1"
                           >
                             <span>{c.shortSha}</span>
                             <ExternalLink className="w-3 h-3" aria-hidden="true" />
                           </a>
                           <span>
-                            {c.repoName} · {c.date.slice(0, 10)}
+                            {c.repoName} | {c.date.slice(0, 10)}
                           </span>
                         </div>
-                        <p className="mt-1 text-[#111919] truncate">{c.message}</p>
+                        <p className="mt-1 text-ink truncate">{c.message}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Limitations */}
-              <div className="pt-4 border-t border-[#E2E8E7]">
-                <h4 className="text-xs font-semibold text-[#526362] flex items-center gap-1.5 mb-1">
+              <div className="pt-4 border-t border-rule">
+                <h4 className="text-xs font-extrabold text-muted flex items-center gap-1.5 mb-1">
                   <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Scope &amp; Boundaries</span>
+                  <span>Scope and boundaries</span>
                 </h4>
-                <p className="text-[11px] text-[#526362] leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   {activeAssessment.limitations[0]}
                 </p>
               </div>

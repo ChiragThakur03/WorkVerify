@@ -1,0 +1,32 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "Workbench",
+  "genre": "modern-minimal",
+  "theme": "wayfind",
+  "axes": "light/mono/cool",
+  "hero": "Counter",
+  "nav": "floating pill",
+  "footer": "index columns",
+  "imagery": "product",
+  "photos": [],
+  "entry": "HeroEvidenceIllustration",
+  "fingerprint": "b93462",
+  "sections": [
+   "hero",
+   "who-it-is-for",
+   "how-it-works",
+   "signals-table",
+   "faq",
+   "footer"
+  ],
+  "signature": "forensic 5-signal authorship plate",
+  "waived": [
+   "47b"
+  ],
+  "prompt": "design the complete ui from scratch using hallmark skill (fully fresh)",
+  "date": "2026-12-03"
+ }
+]

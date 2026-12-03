@@ -61,7 +61,6 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
     user.githubConnected && user.normalizedRepositories.length > 0
   );
 
-  // Compute target role alignment & gaps based on onboarding targetRole
   const targetRoleGapAnalysis = useMemo(() => {
     const expectedSkills =
       TARGET_ROLE_EXPECTED_SKILLS[devPrefs.targetRole] ||
@@ -105,36 +104,35 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
       }
     }
 
-    // Determine single clear next action
     let nextBestAction = {
-      title: 'Compare your repositories against a real Job Description',
+      title: 'Compare repositories against a target job description',
       description:
-        'Paste a target job description to calculate your requirement-by-requirement readiness score.',
-      ctaLabel: 'Open Job Match & Readiness',
+        'Paste a job description to calculate your requirement-by-requirement readiness score.',
+      ctaLabel: 'Open job match',
       ctaPath: '/app/job-match',
     };
 
     if (!hasConnectedRepos) {
       nextBestAction = {
-        title: 'Connect your GitHub account to verify your engineering skills',
+        title: 'Connect your GitHub account to verify engineering skills',
         description:
-          'Link your GitHub identity via OAuth or enter your public GitHub username below to analyze your repositories and commit history.',
-        ctaLabel: 'Connect GitHub Below',
+          'Link via OAuth or enter your public GitHub username below to inspect your repositories.',
+        ctaLabel: 'Connect GitHub below',
         ctaPath: '#connect-github-section',
       };
     } else if (gapsOrWeak.length > 0) {
       const topGap = gapsOrWeak[0];
       nextBestAction = {
-        title: `Strengthen public evidence for ${topGap.skillName} (${devPrefs.targetRole} focus)`,
-        description: `${topGap.reason} Push authored source files and substantive commits, or test your current readiness against a ${devPrefs.targetRole} job description.`,
-        ctaLabel: 'Compare Against Target Job Description',
+        title: `Strengthen public evidence for ${topGap.skillName} (${devPrefs.targetRole})`,
+        description: `${topGap.reason} Push authored source commits or check readiness against a ${devPrefs.targetRole} job description.`,
+        ctaLabel: 'Compare against job description',
         ctaPath: '/app/job-match',
       };
     } else if (jobDescriptions.length === 0) {
       nextBestAction = {
-        title: `Benchmark your ${devPrefs.targetRole} evidence against a target Job Description`,
-        description: `All core ${devPrefs.targetRole} skills have supporting evidence. Add a real job posting to verify requirement-level alignment.`,
-        ctaLabel: 'Add Target Job Description',
+        title: `Benchmark ${devPrefs.targetRole} evidence against a target role`,
+        description: `All core ${devPrefs.targetRole} skills have supporting evidence. Add a real job posting to verify fit.`,
+        ctaLabel: 'Add target job description',
         ctaPath: '/app/job-match',
       };
     }
@@ -181,7 +179,7 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
       if (!res.ok || !data.url) {
         setOauthMessage(
           data.error ||
-            'GitHub OAuth is not configured in environment secrets yet. Use the Direct Public GitHub Username Collector below to connect your repositories.'
+            'GitHub OAuth is not configured in environment secrets yet. Use the public GitHub username collector below to sync repositories.'
         );
         return;
       }
@@ -202,23 +200,18 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Personalized Developer Context Header */}
-      <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#0B4F4A]">
-              <span>Developer Workspace</span>
-              <span>·</span>
-              <span>Target: {devPrefs.targetRole}</span>
-              <span>·</span>
-              <span className="text-[#526362]">{devPrefs.currentStatus}</span>
-              <span>·</span>
-              <span className="text-[#526362]">Goal: {devPrefs.mainGoal}</span>
+      <section className="wv-surface p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b-2 border-ink">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+              <span>Target: <strong className="text-ink">{devPrefs.targetRole}</strong></span>
+              <span>| {devPrefs.currentStatus}</span>
+              <span>| Goal: {devPrefs.mainGoal}</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#111919]">
+            <h1 className="text-2xl font-extrabold text-ink">
               {hasConnectedRepos
-                ? `${user.fullName} — Verified Engineering Evidence`
-                : `Welcome to your Developer Workspace, ${user.fullName}`}
+                ? `${user.fullName}: Verified engineering evidence`
+                : `Developer workspace for ${user.fullName}`}
             </h1>
           </div>
 
@@ -226,35 +219,35 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('/onboarding')}
-              className="px-3 py-1.5 text-xs font-medium text-[#263333] bg-[#F2F5F4] hover:bg-[#E2E8E7] rounded-lg inline-flex items-center gap-1.5"
+              className="wv-btn wv-btn--compact"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Edit Goals</span>
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Edit goals</span>
             </button>
             {hasConnectedRepos && (
               <button
                 type="button"
                 disabled={isSyncing}
                 onClick={() => void onSyncGitHub(user.githubUsername)}
-                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg inline-flex items-center gap-1.5"
+                className="wv-btn wv-btn--compact wv-btn--primary"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                <span>{isSyncing ? 'Syncing...' : 'Refresh GitHub'}</span>
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{isSyncing ? 'Syncing…' : 'Refresh GitHub'}</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Single Clear Recommended Next Action */}
-        <div className="p-4 bg-[#FBF7EE] border border-[#F3E3C3] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="wv-plate p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#92400E]">
-              Recommended Next Action
-            </div>
-            <div className="text-sm font-bold text-[#111919]">
+            <div className="wv-badge-amber">Next recommended step</div>
+            <div className="text-sm font-extrabold text-plate-ink pt-1">
               {targetRoleGapAnalysis.nextBestAction.title}
             </div>
-            <p className="text-xs text-[#263333]">
+            <p className="text-xs text-plate-muted">
               {targetRoleGapAnalysis.nextBestAction.description}
             </p>
           </div>
@@ -262,32 +255,31 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
             <button
               type="button"
               onClick={() => onNavigate(targetRoleGapAnalysis.nextBestAction.ctaPath)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg inline-flex items-center gap-1.5 shrink-0"
+              className="wv-btn wv-btn--compact wv-btn--primary shrink-0"
             >
               <span>{targetRoleGapAnalysis.nextBestAction.ctaLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
       </section>
 
-      {/* HONEST SETUP STATE WHEN GITHUB IS NOT CONNECTED YET */}
       {!hasConnectedRepos ? (
         <section
           id="connect-github-section"
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
         >
-          <div className="lg:col-span-8 bg-white border border-[#E2E8E7] rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-8 wv-surface p-6 sm:p-8 space-y-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-[#0B4F4A]">
-                <GitBranch className="w-4 h-4" />
-                <span>No GitHub Account Connected Yet</span>
+              <div className="inline-flex items-center gap-2 text-xs text-accent font-extrabold">
+                <GitBranch className="w-4 h-4" aria-hidden="true" />
+                <span>No GitHub account connected yet</span>
               </div>
-              <h2 className="text-xl font-bold text-[#111919]">
-                Connect your GitHub identity to verify your {devPrefs.targetRole} skills
+              <h2 className="text-xl font-extrabold text-ink">
+                Connect GitHub to verify your {devPrefs.targetRole} skills
               </h2>
-              <p className="text-xs text-[#526362] leading-relaxed">
-                WorkVerify never fabricates repository counts or skill scores. Connect your GitHub account via OAuth (read-only public scope: <code className="font-mono">read:user public_repo</code>) or enter your public GitHub username to fetch and analyze your real repositories, source files, and commit history.
+              <p className="text-xs text-muted leading-relaxed">
+                WorkVerify never invents repository counts or skill scores. Connect via OAuth (read-only scope <code>read:user public_repo</code>) or enter a public GitHub handle below.
               </p>
             </div>
 
@@ -295,56 +287,60 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
               <button
                 type="button"
                 onClick={handleStartGitHubOAuth}
-                className="px-4 py-2.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] rounded-lg inline-flex items-center gap-2 transition-colors"
+                className="wv-btn wv-btn--compact wv-btn--primary"
               >
-                <span>Connect GitHub via OAuth</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Connect GitHub OAuth</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
-              <span className="text-xs text-[#526362]">
-                Requests minimum read-only public permissions
+              <span className="text-xs text-muted">
+                Read-only public repository permissions
               </span>
             </div>
 
             {oauthMessage && (
-              <div className="p-3.5 bg-[#FBF7EE] border border-[#F3E3C3] rounded-lg text-xs text-[#92400E]">
+              <div className="p-3.5 bg-warn-paper border-2 border-ink text-xs text-ink">
                 {oauthMessage}
               </div>
             )}
 
             <form
               onSubmit={handleConnectSubmit}
-              className="pt-5 border-t border-[#E2E8E7] space-y-3"
+              className="pt-5 border-t border-rule space-y-3"
             >
               <label
                 htmlFor="dev-home-gh-username"
-                className="block text-xs font-semibold text-[#111919]"
+                className="block text-xs font-extrabold text-ink"
               >
-                Or verify your public GitHub username directly via GitHub REST API:
+                Or sync your public GitHub username directly
               </label>
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   id="dev-home-gh-username"
+                  name="githubUsername"
                   type="text"
                   value={githubInput}
                   onChange={(e) => setGithubInput(e.target.value)}
-                  placeholder="e.g., octocat or https://github.com/username"
-                  className="flex-1 px-3.5 py-2.5 text-xs font-mono bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  placeholder="octocat"
+                  className="wv-input wv-input--compact flex-1"
                 />
                 <button
                   type="submit"
                   disabled={isSyncing}
-                  className="px-5 py-2.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg inline-flex items-center justify-center gap-2 shrink-0"
+                  className="wv-btn wv-btn--compact wv-btn--primary shrink-0"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
                   <span>
-                    {isSyncing ? 'Analyzing Live GitHub...' : 'Import & Verify My GitHub'}
+                    {isSyncing ? 'Analyzing GitHub…' : 'Import GitHub repos'}
                   </span>
                 </button>
               </div>
               {connectError && (
                 <div
                   role="alert"
-                  className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B]"
+                  className="p-3 bg-error-paper border-2 border-error text-xs text-ink"
                 >
                   {connectError}
                 </div>
@@ -352,144 +348,122 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
             </form>
           </div>
 
-          {/* Secondary Tools Card: Public URL Inspector & Job Match */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-white border border-[#E2E8E7] rounded-xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#111919]">
-                <Search className="w-4 h-4 text-[#0B4F4A]" />
-                <span>Third-Party Public URL Inspector</span>
+            <div className="wv-surface p-5 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-ink">
+                <Search className="w-4 h-4 text-accent" aria-hidden="true" />
+                <span>Public URL inspector</span>
               </div>
-              <p className="text-xs text-[#526362] leading-relaxed">
-                Want to inspect a specific public repository or another developer’s GitHub URL without connecting it as your own identity?
+              <p className="text-xs text-muted leading-relaxed">
+                Inspect a public repository or external profile without changing your workspace identity.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('/app/inspector')}
-                className="text-xs font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-extrabold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
               >
-                <span>Open Public URL Inspector</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Open URL inspector</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="bg-white border border-[#E2E8E7] rounded-xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#111919]">
-                <Briefcase className="w-4 h-4 text-[#D97706]" />
-                <span>Job Description Readiness</span>
+            <div className="wv-surface p-5 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-ink">
+                <Briefcase className="w-4 h-4 text-ink" aria-hidden="true" />
+                <span>Job description readiness</span>
               </div>
-              <p className="text-xs text-[#526362] leading-relaxed">
-                Compare any public GitHub URL against required and preferred skills in a job description.
+              <p className="text-xs text-muted leading-relaxed">
+                Compare any public GitHub URL against required and preferred role skills.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('/app/job-match')}
-                className="text-xs font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-extrabold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
               >
-                <span>Open Job Matcher</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Open job matcher</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         </section>
       ) : (
-        /* POPULATED DEVELOPER WORKSPACE WHEN GITHUB IS CONNECTED */
         <div className="space-y-8">
-          {/* 4-Metric Connected Evidence Strip */}
-          <section className="bg-white border border-[#E2E8E7] rounded-xl p-6">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
-              <div>
-                <div className="text-[#526362]">Connected GitHub Account</div>
-                <div className="mt-1 text-lg font-bold font-mono text-[#0B4F4A]">
-                  @{user.githubUsername}
-                </div>
-                <div className="mt-0.5 text-[#526362]">
-                  {user.isPublicProfile ? 'Public Dossier Published' : 'Private Workspace'}
-                </div>
+          <section className="grid grid-cols-2 lg:grid-cols-4 border-2 border-ink divide-y sm:divide-y-0 sm:divide-x-2 divide-ink bg-paper-3 text-xs">
+            <div className="p-5">
+              <div className="text-muted">GitHub account</div>
+              <div className="mt-1 text-lg font-extrabold text-accent">
+                @{user.githubUsername}
               </div>
+              <div className="mt-1 text-muted">
+                {user.isPublicProfile ? 'Published dossier' : 'Private workspace'}
+              </div>
+            </div>
 
-              <div>
-                <div className="text-[#526362]">Original Repositories</div>
-                <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#111919]">
-                  {originalReposCount}
-                </div>
-                <div className="mt-0.5 text-[#526362]">
-                  <span className="font-mono font-semibold text-[#B45309]">
-                    {forkedReposCount}
-                  </span>{' '}
-                  forks isolated
-                </div>
+            <div className="p-5">
+              <div className="text-muted">Original repositories</div>
+              <div className="mt-1 text-2xl font-extrabold num text-ink">
+                {originalReposCount}
               </div>
+              <div className="mt-1 text-muted num">
+                {forkedReposCount} forks isolated
+              </div>
+            </div>
 
-              <div>
-                <div className="text-[#526362]">Attributed Commits</div>
-                <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#111919]">
-                  {totalAttributedCommits}
-                </div>
-                <div className="mt-0.5 text-[#526362]">
-                  Across non-forked source trees
-                </div>
+            <div className="p-5">
+              <div className="text-muted">Attributed commits</div>
+              <div className="mt-1 text-2xl font-extrabold num text-ink">
+                {totalAttributedCommits}
               </div>
+              <div className="mt-1 text-muted">Across original source trees</div>
+            </div>
 
-              <div>
-                <div className="text-[#526362]">Verified Technologies</div>
-                <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#0B4F4A]">
-                  {verifiedSkillsCount}{' '}
-                  <span className="text-sm font-normal text-[#526362]">
-                    / {user.skillAssessments.length}
-                  </span>
-                </div>
-                <div className="mt-0.5 text-[#526362]">
-                  Strong or Moderate evidence
-                </div>
+            <div className="p-5 wv-plate border-0">
+              <div className="text-plate-muted">Verified technologies</div>
+              <div className="mt-1 text-2xl wv-plate-figure">
+                {verifiedSkillsCount} / {user.skillAssessments.length}
               </div>
+              <div className="mt-1 text-plate-muted">Strong or moderate</div>
             </div>
           </section>
 
-          {/* Target Role Alignment & Gap Analysis */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-5">
-              <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#E2E8E7]">
+            <div className="lg:col-span-7 wv-surface p-6 space-y-5">
+              <div className="flex items-center justify-between gap-4 pb-3 border-b-2 border-ink">
                 <div>
-                  <div className="text-xs font-mono text-[#0B4F4A]">
-                    Career Goal Alignment
-                  </div>
-                  <h2 className="text-base font-bold text-[#111919] mt-0.5">
-                    Evidence vs. {devPrefs.targetRole} Core Expectations
+                  <h2 className="text-base font-extrabold text-ink">
+                    Evidence vs. {devPrefs.targetRole} expectations
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate('/app/skills')}
-                  className="text-xs font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-extrabold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 shrink-0"
                 >
-                  <span>Full Skill Matrix ({user.skillAssessments.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Full matrix ({user.skillAssessments.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
                 <div className="space-y-3">
-                  <div className="font-semibold text-[#0B4F4A] flex items-center gap-1.5">
-                    <Check className="w-4 h-4" />
+                  <div className="font-extrabold text-success flex items-center gap-1.5">
+                    <Check className="w-4 h-4" aria-hidden="true" />
                     <span>
-                      Verified {devPrefs.targetRole} Strengths (
-                      {targetRoleGapAnalysis.verifiedStrengths.length})
+                      Verified {devPrefs.targetRole} strengths ({targetRoleGapAnalysis.verifiedStrengths.length})
                     </span>
                   </div>
                   {targetRoleGapAnalysis.verifiedStrengths.length === 0 ? (
-                    <p className="text-[#526362]">
-                      None of the default {devPrefs.targetRole} core skills have reached Strong or Moderate evidence yet.
+                    <p className="text-muted">
+                      None of the default {devPrefs.targetRole} skills have reached strong or moderate evidence yet.
                     </p>
                   ) : (
                     <div className="space-y-2.5">
                       {targetRoleGapAnalysis.verifiedStrengths.map((item) => (
                         <div key={item.skillName} className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-[#111919]">
-                              {item.skillName}
-                            </span>
-                            <span className="font-mono font-semibold text-[#0B4F4A]">
-                              {item.score}/100 ({item.band})
+                            <span className="font-extrabold text-ink">{item.skillName}</span>
+                            <span className="font-extrabold text-accent num">
+                              {item.score}/100
                             </span>
                           </div>
                           <EvidenceMeterBar
@@ -505,32 +479,25 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
                 </div>
 
                 <div className="space-y-3">
-                  <div className="font-semibold text-[#B45309] flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                  <div className="font-extrabold text-ink flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                     <span>
-                      Evidence Gaps &amp; Limitations ({targetRoleGapAnalysis.gapsOrWeak.length})
+                      Evidence gaps ({targetRoleGapAnalysis.gapsOrWeak.length})
                     </span>
                   </div>
                   {targetRoleGapAnalysis.gapsOrWeak.length === 0 ? (
-                    <p className="text-[#0B4F4A]">
-                      All core skills for {devPrefs.targetRole} have strong or moderate public code evidence!
+                    <p className="text-success font-medium">
+                      All core skills for {devPrefs.targetRole} show strong or moderate evidence.
                     </p>
                   ) : (
                     <div className="space-y-2.5">
                       {targetRoleGapAnalysis.gapsOrWeak.map((gap) => (
-                        <div
-                          key={gap.skillName}
-                          className="p-2.5 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg space-y-1"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-semibold text-[#111919]">
-                              {gap.skillName}
-                            </span>
-                            <span className="font-mono text-[11px] text-[#B45309]">
-                              {gap.band}
-                            </span>
+                        <div key={gap.skillName} className="wv-well p-3 space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-extrabold text-ink">{gap.skillName}</span>
+                            <span className="wv-badge-amber">{gap.band}</span>
                           </div>
-                          <p className="text-[11px] text-[#526362]">{gap.reason}</p>
+                          <p className="text-xs text-muted">{gap.reason}</p>
                         </div>
                       ))}
                     </div>
@@ -539,35 +506,32 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Top Observed Skills & Secondary Tools */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+              <div className="wv-surface p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-[#111919]">
-                    Strongest Detected Skills
+                  <h2 className="text-base font-extrabold text-ink">
+                    Strongest detected skills
                   </h2>
                   <button
                     type="button"
                     onClick={() => onNavigate('/app/repositories')}
-                    className="text-xs font-semibold text-[#0B4F4A] hover:underline"
+                    className="text-xs font-extrabold text-accent hover:underline cursor-pointer bg-transparent border-0 p-0"
                   >
-                    Inspect {user.normalizedRepositories.length} Repos →
+                    Inspect {user.normalizedRepositories.length} repos
                   </button>
                 </div>
 
-                <div className="divide-y divide-[#E2E8E7] text-xs">
+                <div className="divide-y divide-rule text-xs">
                   {user.skillAssessments.slice(0, 5).map((sk) => (
                     <div
                       key={sk.skillName}
                       className="py-2.5 flex items-center justify-between gap-4"
                     >
                       <div>
-                        <span className="font-semibold text-[#111919]">{sk.skillName}</span>
-                        <span className="ml-2 text-[11px] text-[#526362]">
-                          {sk.evidenceBand}
-                        </span>
+                        <span className="font-extrabold text-ink">{sk.skillName}</span>
+                        <span className="ml-2 text-xs text-muted">{sk.evidenceBand}</span>
                       </div>
-                      <span className="font-mono font-semibold tabular-nums text-[#0B4F4A]">
+                      <span className="font-extrabold num text-accent">
                         {sk.evidenceScore}/100
                       </span>
                     </div>
@@ -575,75 +539,69 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
                 </div>
               </div>
 
-              {/* Secondary Tool: Public GitHub URL Inspector */}
-              <div className="bg-[#EEF6F5] border border-[#CBE0DD] rounded-xl p-5 space-y-2.5 text-xs">
+              <div className="wv-well p-5 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#0B4F4A] flex items-center gap-1.5">
-                    <FileCode2 className="w-4 h-4" />
-                    <span>Secondary Tool: Public GitHub URL Inspector</span>
+                  <span className="font-extrabold text-ink flex items-center gap-1.5">
+                    <FileCode2 className="w-4 h-4 text-accent" aria-hidden="true" />
+                    <span>Public GitHub URL inspector</span>
                   </span>
-                  <span className="font-mono text-[11px] text-[#526362]">
-                    {publicAnalyses.length} recent scans
-                  </span>
+                  <span className="text-muted num">{publicAnalyses.length} recent scans</span>
                 </div>
-                <p className="text-[#263333] leading-relaxed">
-                  Inspect any standalone public repository or external GitHub profile without overwriting your connected <code className="font-mono">@{user.githubUsername}</code> workspace.
+                <p className="text-muted leading-relaxed">
+                  Inspect any external public repository or profile without overwriting @{user.githubUsername}.
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('/app/inspector')}
-                  className="font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                  className="font-extrabold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
                 >
-                  <span>Inspect a Public Repository or Profile URL</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Inspect a public URL</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
           </section>
 
-          {/* Saved Job Descriptions & Recent Public Analyses */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+            <div className="wv-surface p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#111919]">
-                  Saved Job Description Comparisons ({ user.jobMatchReports.length })
+                <h2 className="text-base font-extrabold text-ink">
+                  Saved job comparisons ({user.jobMatchReports.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('/app/job-match')}
-                  className="text-xs font-semibold text-[#0B4F4A] hover:underline"
+                  className="text-xs font-extrabold text-accent hover:underline cursor-pointer bg-transparent border-0 p-0"
                 >
-                  Compare New JD →
+                  Compare new JD
                 </button>
               </div>
 
               {user.jobMatchReports.length === 0 ? (
-                <p className="text-xs text-[#526362] py-4">
-                  No job descriptions saved yet. Add a target job description to calculate your readiness score and uncover missing requirements.
+                <p className="text-xs text-muted py-4">
+                  No job descriptions saved yet. Add a role description to measure requirement alignment.
                 </p>
               ) : (
-                <div className="divide-y divide-[#E2E8E7] text-xs">
+                <div className="divide-y divide-rule text-xs">
                   {user.jobMatchReports.slice(0, 4).map((rep) => (
                     <div
                       key={rep.jobDescription.id}
                       className="py-3 flex items-center justify-between gap-4"
                     >
                       <div>
-                        <div className="font-semibold text-[#111919]">
-                          {rep.jobDescription.title}
-                        </div>
-                        <div className="text-[11px] text-[#526362]">
-                          {rep.guidanceClassification} · {rep.jobDescription.roleCategory}
+                        <div className="font-extrabold text-ink">{rep.jobDescription.title}</div>
+                        <div className="text-xs text-muted">
+                          {rep.guidanceClassification} | {rep.jobDescription.roleCategory}
                         </div>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-mono font-bold text-sm text-[#0B4F4A]">
+                        <span className="font-extrabold text-sm text-accent num">
                           {rep.matchScore}%
                         </span>
                         <button
                           type="button"
                           onClick={() => onNavigate('/app/job-match')}
-                          className="text-[#0B4F4A] font-semibold hover:underline"
+                          className="text-accent font-extrabold hover:underline cursor-pointer bg-transparent border-0 p-0"
                         >
                           Open
                         </button>
@@ -654,40 +612,40 @@ export const DeveloperWorkspaceHome: React.FC<DeveloperWorkspaceHomeProps> = ({
               )}
             </div>
 
-            <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-4">
+            <div className="wv-surface p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#111919] flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#0B4F4A]" />
-                  <span>Best-Fit Engineering Role Categories</span>
+                <h2 className="text-base font-extrabold text-ink flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-accent" aria-hidden="true" />
+                  <span>Best-fit engineering roles</span>
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('/app/job-match')}
-                  className="text-xs font-semibold text-[#0B4F4A] hover:underline"
+                  className="text-xs font-extrabold text-accent hover:underline cursor-pointer bg-transparent border-0 p-0"
                 >
-                  View Role Details →
+                  Role details
                 </button>
               </div>
 
               {user.roleRecommendations.length === 0 ? (
-                <p className="text-xs text-[#526362] py-4">
-                  Connect repositories with authored source commits to generate role recommendations.
+                <p className="text-xs text-muted py-4">
+                  Connect repositories with authored source commits to compute role alignments.
                 </p>
               ) : (
-                <div className="divide-y divide-[#E2E8E7] text-xs">
+                <div className="divide-y divide-rule text-xs">
                   {user.roleRecommendations.slice(0, 4).map((role) => (
                     <div
                       key={role.roleId}
                       className="py-3 flex items-center justify-between gap-4"
                     >
                       <div>
-                        <div className="font-semibold text-[#111919]">{role.roleTitle}</div>
-                        <div className="text-[11px] text-[#526362]">
-                          {role.fitClassification} · Supported:{' '}
+                        <div className="font-extrabold text-ink">{role.roleTitle}</div>
+                        <div className="text-xs text-muted">
+                          {role.fitClassification} | Supported:{' '}
                           {role.wellSupportedRequirements.slice(0, 3).join(', ') || 'None'}
                         </div>
                       </div>
-                      <span className="font-mono font-bold text-sm text-[#0B4F4A] shrink-0">
+                      <span className="font-extrabold text-sm text-accent num shrink-0">
                         {role.alignmentScore}%
                       </span>
                     </div>

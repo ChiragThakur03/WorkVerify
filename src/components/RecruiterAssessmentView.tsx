@@ -14,7 +14,6 @@ import {
   ChevronUp,
   SlidersHorizontal,
   BookmarkCheck,
-  ShieldCheck,
   CheckCircle2,
   XCircle,
   Copy,
@@ -130,7 +129,6 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
 
   const [showJdEditor, setShowJdEditor] = useState(true);
   const [expandedRequirement, setExpandedRequirement] = useState<string | null>(null);
-  const [showInterviewPrompts, setShowInterviewPrompts] = useState(false);
   const [reportViewTab, setReportViewTab] = useState<
     'visual-dashboard' | 'requirements' | 'interview' | 'tech-tree'
   >('visual-dashboard');
@@ -300,40 +298,36 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
   return (
     <div className="space-y-8">
       {/* Header & Mode Switcher */}
-      <div className="bg-white border border-[#E2E8E7] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="text-xs font-mono text-[#0B4F4A]">
-            Recruiter Technical Verification
+      <div className="wv-surface p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div>
+            <span className="wv-badge-ink">Recruiter Verification</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111919] mt-1">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">
             Evaluate Candidate GitHub Evidence Against a Role
           </h1>
         </div>
 
         {user && user.activeRole === 'developer' && (
-          <div className="inline-flex items-center p-1 bg-[#F8F9F8] border border-[#E2E8E7] rounded-lg self-start">
+          <div className="inline-flex flex-wrap items-center gap-2 self-start">
             <button
               type="button"
               onClick={() => setSubMode('jd-evaluator')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors inline-flex items-center gap-1.5 ${
-                subMode === 'jd-evaluator'
-                  ? 'bg-[#0B4F4A] text-white'
-                  : 'text-[#526362] hover:text-[#111919]'
+              className={`wv-cell px-3.5 py-2 text-xs inline-flex items-center gap-1.5 ${
+                subMode === 'jd-evaluator' ? 'wv-cell--active' : ''
               }`}
             >
-              <ClipboardCheck className="w-3.5 h-3.5" />
+              <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Candidate Evaluator</span>
             </button>
             <button
               type="button"
               onClick={() => setSubMode('shared-dossier')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors inline-flex items-center gap-1.5 ${
-                subMode === 'shared-dossier'
-                  ? 'bg-[#0B4F4A] text-white'
-                  : 'text-[#526362] hover:text-[#111919]'
+              className={`wv-cell px-3.5 py-2 text-xs inline-flex items-center gap-1.5 ${
+                subMode === 'shared-dossier' ? 'wv-cell--active' : ''
               }`}
             >
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>My Shareable Profile</span>
             </button>
           </div>
@@ -345,12 +339,12 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
       ) : (
         <div className="space-y-8">
           {/* Input Configuration Bar */}
-          <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 space-y-5">
+          <section className="wv-surface p-6 space-y-5">
             <div className="flex flex-col md:flex-row md:items-end gap-3">
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <label
                   htmlFor="recruiter-candidate-url"
-                  className="block text-xs font-medium text-[#526362] mb-1.5"
+                  className="block text-xs font-medium text-[var(--color-muted)] mb-1.5"
                 >
                   Candidate GitHub Profile or Repository URL
                 </label>
@@ -360,14 +354,14 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                   value={targetUrl}
                   onChange={(e) => setTargetUrl(e.target.value)}
                   placeholder="https://github.com/username or https://github.com/owner/repo"
-                  className="w-full px-3.5 py-2.5 text-sm font-mono bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  className="wv-input"
                 />
               </div>
 
               <div className="w-full md:w-64">
                 <label
                   htmlFor="recruiter-job-title"
-                  className="block text-xs font-medium text-[#526362] mb-1.5"
+                  className="block text-xs font-medium text-[var(--color-muted)] mb-1.5"
                 >
                   Target Role Title
                 </label>
@@ -377,7 +371,7 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
                   placeholder="e.g., Senior Backend Engineer"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg text-[#111919] focus:outline-none focus:border-[#0B4F4A] focus:bg-white"
+                  className="wv-input"
                 />
               </div>
 
@@ -385,26 +379,24 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                 type="button"
                 disabled={isAssessing}
                 onClick={() => void runRecruiterAssessment()}
-                className="px-5 py-2.5 text-xs font-semibold text-white bg-[#0B4F4A] hover:bg-[#0F6660] disabled:opacity-50 rounded-lg transition-colors inline-flex items-center justify-center gap-2 shrink-0 h-[42px]"
+                className="wv-btn wv-btn--primary shrink-0"
               >
-                <Play className="w-3.5 h-3.5" />
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  {isAssessing
-                    ? 'Evaluating Candidate...'
-                    : 'Generate Evidence Report'}
+                  {isAssessing ? 'Evaluating Candidate…' : 'Generate Evidence Report'}
                 </span>
               </button>
             </div>
 
             {/* Toggle for JD Text & Skill Requirements Editor */}
-            <div className="pt-3 border-t border-[#E2E8E7] flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-2 text-[#526362]">
-                <span className="font-medium text-[#111919]">Required Skills:</span>
+            <div className="pt-3 border-t-2 border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-[var(--color-muted)]">
+                <span className="font-semibold text-[var(--color-ink)]">Required Skills:</span>
                 <span>{requiredSkills.join(', ') || 'None'}</span>
                 {preferredSkills.length > 0 && (
                   <>
-                    <span>·</span>
-                    <span className="font-medium text-[#111919]">Preferred:</span>
+                    <span aria-hidden="true">/</span>
+                    <span className="font-semibold text-[var(--color-ink)]">Preferred:</span>
                     <span>{preferredSkills.join(', ')}</span>
                   </>
                 )}
@@ -413,9 +405,9 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
               <button
                 type="button"
                 onClick={() => setShowJdEditor(!showJdEditor)}
-                className="font-semibold text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                className="font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {showJdEditor
                     ? 'Hide Job Description & Skill Weights'
@@ -425,16 +417,16 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
             </div>
 
             {showJdEditor && (
-              <div className="pt-4 border-t border-[#E2E8E7] grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="pt-4 border-t-2 border-[var(--color-rule)] grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-7 space-y-3">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <label
                       htmlFor="recruiter-jd-textarea"
-                      className="font-medium text-[#111919]"
+                      className="font-extrabold text-[var(--color-ink)]"
                     >
                       Job Description Text
                     </label>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       {savedJobDescriptions.length > 0 && (
                         <div className="flex items-center gap-1.5">
                           {savedJobDescriptions.slice(0, 2).map((jd) => (
@@ -442,15 +434,15 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                               key={jd.id}
                               type="button"
                               onClick={() => handleSelectSavedJd(jd)}
-                              className="px-2 py-0.5 text-[11px] bg-[#EEF6F5] text-[#0B4F4A] rounded font-medium"
+                              className="wv-cell px-2 py-0.5 text-xs"
                             >
                               {jd.title.split(' (')[0]}
                             </button>
                           ))}
                         </div>
                       )}
-                      <label className="font-semibold text-[#0B4F4A] hover:underline cursor-pointer inline-flex items-center gap-1">
-                        <Upload className="w-3.5 h-3.5" />
+                      <label className="font-semibold text-[var(--color-accent)] hover:underline cursor-pointer inline-flex items-center gap-1">
+                        <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Upload (.txt/.md)</span>
                         <input
                           type="file"
@@ -464,7 +456,7 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                         onClick={() =>
                           void handleParseJdPreview(jobDescriptionText, jobTitle)
                         }
-                        className="font-medium text-[#526362] hover:text-[#111919] underline"
+                        className="font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] underline"
                       >
                         Re-extract skills
                       </button>
@@ -475,32 +467,33 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                     rows={5}
                     value={jobDescriptionText}
                     onChange={(e) => setJobDescriptionText(e.target.value)}
-                    placeholder="Paste job description requirements and responsibilities..."
-                    className="w-full p-3 text-xs bg-[#F8F9F8] border border-[#CBD5D4] rounded-lg focus:outline-none focus:border-[#0B4F4A] focus:bg-white leading-relaxed"
+                    placeholder="Paste job description requirements and responsibilities…"
+                    className="wv-input p-3 text-xs leading-relaxed"
+                    style={{ minHeight: '128px' }}
                   />
                 </div>
 
-                <div className="lg:col-span-5 space-y-4 text-xs bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-4">
+                <div className="lg:col-span-5 space-y-4 text-xs wv-well p-4">
                   <div>
-                    <div className="font-semibold text-[#111919] mb-2">
+                    <div className="font-extrabold text-[var(--color-ink)] mb-2">
                       Required Skills (60 pts weight)
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {requiredSkills.map((sk) => (
                         <span
                           key={sk}
-                          className="px-2 py-1 bg-white border border-[#CBD5D4] rounded-md inline-flex items-center gap-1.5"
+                          className="px-2 py-1 bg-[var(--color-paper-3)] border border-[var(--color-ink)] inline-flex items-center gap-1.5"
                         >
-                          {sk}
+                          <span>{sk}</span>
                           <button
                             type="button"
                             aria-label={`Remove required skill ${sk}`}
                             onClick={() =>
                               setRequiredSkills(requiredSkills.filter((s) => s !== sk))
                             }
-                            className="text-[#526362] hover:text-[#B91C1C]"
+                            className="text-[var(--color-muted)] hover:text-[var(--color-error)]"
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-3 h-3" aria-hidden="true" />
                           </button>
                         </span>
                       ))}
@@ -510,9 +503,9 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                         aria-label="Add Required Skill"
                         value={newReqSkill}
                         onChange={(e) => setNewReqSkill(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-white border border-[#CBD5D4] rounded-md"
+                        className="wv-input wv-input--compact flex-1"
                       >
-                        <option value="">+ Add required skill...</option>
+                        <option value="">+ Add required skill…</option>
                         {supportedCatalog.map((item) => (
                           <option key={item.name} value={item.name}>
                             {item.name}
@@ -530,24 +523,24 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                             setNewReqSkill('');
                           }
                         }}
-                        className="px-3 py-1.5 font-semibold bg-[#0B4F4A] text-white rounded-md"
+                        className="wv-btn wv-btn--primary wv-btn--compact shrink-0"
                       >
                         Add
                       </button>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#E2E8E7]">
-                    <div className="font-semibold text-[#111919] mb-2">
+                  <div className="pt-3 border-t border-[var(--color-rule)]">
+                    <div className="font-extrabold text-[var(--color-ink)] mb-2">
                       Preferred Skills (15 pts weight)
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {preferredSkills.map((sk) => (
                         <span
                           key={sk}
-                          className="px-2 py-1 bg-white border border-[#E2E8E7] rounded-md inline-flex items-center gap-1.5"
+                          className="px-2 py-1 bg-[var(--color-paper-3)] border border-[var(--color-rule)] inline-flex items-center gap-1.5"
                         >
-                          {sk}
+                          <span>{sk}</span>
                           <button
                             type="button"
                             aria-label={`Remove preferred skill ${sk}`}
@@ -556,9 +549,9 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                                 preferredSkills.filter((s) => s !== sk)
                               )
                             }
-                            className="text-[#526362] hover:text-[#B91C1C]"
+                            className="text-[var(--color-muted)] hover:text-[var(--color-error)]"
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-3 h-3" aria-hidden="true" />
                           </button>
                         </span>
                       ))}
@@ -568,9 +561,9 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                         aria-label="Add Preferred Skill"
                         value={newPrefSkill}
                         onChange={(e) => setNewPrefSkill(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-white border border-[#CBD5D4] rounded-md"
+                        className="wv-input wv-input--compact flex-1"
                       >
-                        <option value="">+ Add preferred skill...</option>
+                        <option value="">+ Add preferred skill…</option>
                         {supportedCatalog.map((item) => (
                           <option key={item.name} value={item.name}>
                             {item.name}
@@ -589,7 +582,7 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                             setNewPrefSkill('');
                           }
                         }}
-                        className="px-3 py-1.5 font-semibold bg-[#263333] text-white rounded-md"
+                        className="wv-btn wv-btn--compact shrink-0"
                       >
                         Add
                       </button>
@@ -602,9 +595,9 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-xs text-[#991B1B] flex items-center gap-2"
+                className="p-3.5 bg-[var(--color-error-paper)] border-2 border-[var(--color-error)] text-xs text-[var(--color-error)] flex items-center gap-2"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -612,17 +605,17 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
             {savedNotice && (
               <div
                 role="status"
-                className="p-3 bg-[#EEF6F5] border border-[#CBE0DD] rounded-lg text-xs text-[#0B4F4A] flex items-center justify-between gap-2"
+                className="p-3 bg-[var(--color-success-paper)] border-2 border-[var(--color-success)] text-xs text-[var(--color-success)] flex items-center justify-between gap-2"
               >
                 <span className="inline-flex items-center gap-2 font-medium">
-                  <BookmarkCheck className="w-4 h-4 shrink-0" />
+                  <BookmarkCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{savedNotice}</span>
                 </span>
               </div>
             )}
           </section>
 
-          {/* Candidate Assessment Output — Visual Primary Report */}
+          {/* Candidate Assessment Output */}
           {matchReport && candidateOverview && (() => {
             const strongReqs = matchReport.requirementEvaluations.filter(
               (r) => r.evidenceState === 'Strong supporting evidence'
@@ -665,41 +658,42 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
             );
 
             return (
-              <section className="bg-white border border-[#E2E8E7] rounded-xl p-6 sm:p-8 space-y-8 shadow-xs">
-                {/* 1. Header with Visual Verdict Banner & Identity */}
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-[#E2E8E7]">
+              <section className="wv-surface p-6 sm:p-8 space-y-8">
+                {/* 1. Header with Verdict & Identity */}
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b-2 border-[var(--color-rule)]">
                   <div className="space-y-3 max-w-2xl">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {matchReport.matchScore >= 75 ? (
-                        <span className="px-3 py-1 text-xs font-bold text-white bg-[#0B4F4A] rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>Strong Match · Interview Recommended</span>
+                        <span className="wv-badge-accent">
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Strong Match / Interview Recommended</span>
                         </span>
                       ) : matchReport.matchScore >= 50 ? (
-                        <span className="px-3 py-1 text-xs font-bold text-[#92400E] bg-[#FBF7EE] border border-[#F3E3C3] rounded-full inline-flex items-center gap-1.5">
-                          <AlertTriangle className="w-3.5 h-3.5" />
-                          <span>Moderate Fit · Explore Highlighted Gaps</span>
+                        <span className="wv-badge-amber">
+                          <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Moderate Fit / Explore Highlighted Gaps</span>
                         </span>
                       ) : (
-                        <span className="px-3 py-1 text-xs font-bold text-[#526362] bg-[#F2F5F4] border border-[#CBD5D4] rounded-full inline-flex items-center gap-1.5">
-                          <XCircle className="w-3.5 h-3.5" />
+                        <span className="wv-badge-ink">
+                          <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Significant Evidence Gaps</span>
                         </span>
                       )}
-                      <span className="text-xs font-mono font-semibold text-[#0B4F4A]">
+                      <span className="text-xs font-semibold text-[var(--color-accent)]">
                         @{candidateOverview.username}
                       </span>
-                      <span className="text-[#CBD5D4]">·</span>
-                      <span className="text-xs text-[#526362]">
-                        {candidateOverview.originalReposCount} Repos · {candidateOverview.totalAttributedCommits} Commits
+                      <span className="text-xs text-[var(--color-muted)] tabular-nums">
+                        {candidateOverview.originalReposCount} Repos |{' '}
+                        {candidateOverview.totalAttributedCommits} Commits
                       </span>
                     </div>
 
-                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111919]">
-                      {candidateOverview.displayName || candidateOverview.username} — {matchReport.jobDescription.title}
+                    <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-ink)]">
+                      {candidateOverview.displayName || candidateOverview.username} /{' '}
+                      {matchReport.jobDescription.title}
                     </h2>
 
-                    <p className="text-xs sm:text-sm text-[#526362] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--color-ink-2)] leading-relaxed">
                       {matchReport.recruiterAssessment.recruiterSummary}
                     </p>
 
@@ -709,11 +703,11 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                           type="button"
                           disabled={isSavingReport}
                           onClick={() => void handleSaveCurrentAssessment()}
-                          className="px-3.5 py-1.5 text-xs font-semibold text-[#0B4F4A] bg-[#EEF6F5] hover:bg-[#DDECE9] border border-[#CBE0DD] rounded-lg transition-colors inline-flex items-center gap-1.5"
+                          className="wv-btn wv-btn--compact"
                         >
-                          <BookmarkCheck className="w-3.5 h-3.5" />
+                          <BookmarkCheck className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>
-                            {isSavingReport ? 'Saving...' : 'Save Assessment to Pipeline'}
+                            {isSavingReport ? 'Saving…' : 'Save Assessment to Pipeline'}
                           </span>
                         </button>
                       )}
@@ -721,53 +715,51 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                         href={candidateOverview.profileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-1.5 text-xs font-medium text-[#263333] border border-[#CBD5D4] hover:bg-[#F8F9F8] rounded-lg inline-flex items-center gap-1.5"
+                        className="wv-btn wv-btn--compact"
                       >
                         <span>GitHub Profile</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
 
-                  {/* Dual Hero Score Rings */}
-                  <div className="flex items-center gap-4 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-4 shrink-0">
+                  {/* Dual Hero Signage Score Plates */}
+                  <div className="wv-well p-4 flex items-center gap-5 shrink-0">
                     <div className="flex flex-col items-center">
                       <MatchScoreRing
                         score={matchReport.matchScore}
                         size={84}
                         label="JD Match"
-                        customColor={matchReport.matchScore >= 70 ? '#0B4F4A' : matchReport.matchScore >= 45 ? '#D97706' : '#526362'}
                       />
-                      <span className="text-[11px] font-semibold text-[#111919] mt-1.5">
+                      <span className="text-xs font-semibold text-[var(--color-ink)] mt-1.5">
                         Role Fit
                       </span>
                     </div>
 
-                    <div className="h-14 w-px bg-[#E2E8E7]" />
+                    <div className="h-14 w-px bg-[var(--color-rule)]" aria-hidden="true" />
 
                     <div className="flex flex-col items-center">
                       <MatchScoreRing
                         score={evidenceStrengthScore}
                         size={84}
                         label="Evidence"
-                        customColor="#188078"
                       />
-                      <span className="text-[11px] font-semibold text-[#111919] mt-1.5">
+                      <span className="text-xs font-semibold text-[var(--color-ink)] mt-1.5">
                         Code Strength
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* 2. Visual Executive Scorecard Strip (3 Visual Widgets) */}
+                {/* 2. Executive Scorecard Strip (3 Visual Widgets) */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                   {/* Widget A: Score Formula Breakdown */}
-                  <div className="lg:col-span-4 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-5 flex flex-col justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#111919] uppercase tracking-wider">
+                  <div className="lg:col-span-4 wv-well p-5 flex flex-col justify-between gap-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[var(--color-ink)]">
                         Score Breakdown (100 pts)
                       </span>
-                      <span className="text-xs font-mono font-bold text-[#0B4F4A]">
+                      <span className="text-xs font-extrabold tabular-nums text-[var(--color-accent)]">
                         {matchReport.matchScore} / 100
                       </span>
                     </div>
@@ -794,103 +786,144 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                         tone="amber"
                       />
                     </div>
-                    <div className="text-[11px] text-[#526362] pt-2 border-t border-[#E2E8E7]">
+                    <div className="text-xs text-[var(--color-muted)] pt-2 border-t border-[var(--color-rule)]">
                       {matchReport.scoreBreakdown.formulaSummary}
                     </div>
                   </div>
 
-                  {/* Widget B: Requirements Coverage Donut */}
-                  <div className="lg:col-span-4 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-5 flex flex-col justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#111919] uppercase tracking-wider">
+                  {/* Widget B: Requirements Coverage Bar */}
+                  <div className="lg:col-span-4 wv-well p-5 flex flex-col justify-between gap-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[var(--color-ink)]">
                         Requirement Fulfillment
                       </span>
-                      <span className="text-xs font-mono font-bold text-[#111919]">
+                      <span className="text-xs font-extrabold tabular-nums text-[var(--color-ink)]">
                         {matchReport.requirementEvaluations.length} total
                       </span>
                     </div>
-                    <div className="py-1 flex justify-center">
-                      <RequirementCoverageDonut
-                        strongCount={strongReqs}
-                        partialCount={partialReqs}
-                        missingCount={missingReqs}
-                        size={110}
-                        title="Met"
-                      />
+                    <div className="py-2 flex justify-center">
+                      <div className="w-full">
+                        <RequirementCoverageDonut
+                          strongCount={strongReqs}
+                          partialCount={partialReqs}
+                          missingCount={missingReqs}
+                          title="Met"
+                        />
+                      </div>
                     </div>
-                    <div className="text-[11px] text-[#526362] text-center pt-2 border-t border-[#E2E8E7]">
-                      {strongReqs} of {matchReport.requirementEvaluations.length} requirements supported with strong multi-signal code evidence
+                    <div className="text-xs text-[var(--color-muted)] text-center pt-2 border-t border-[var(--color-rule)] tabular-nums">
+                      {strongReqs} of {matchReport.requirementEvaluations.length} requirements
+                      supported with strong multi-signal code evidence
                     </div>
                   </div>
 
                   {/* Widget C: Code Rigor & Authorship Integrity */}
-                  <div className="lg:col-span-4 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl p-5 flex flex-col justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#111919] uppercase tracking-wider">
-                        Code Integrity & Rigor
+                  <div className="lg:col-span-4 wv-well p-5 flex flex-col justify-between gap-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[var(--color-ink)]">
+                        Code Integrity &amp; Rigor
                       </span>
-                      <span className="text-[11px] font-mono text-[#0B4F4A] font-semibold">
+                      <span className="text-xs font-semibold text-[var(--color-accent)]">
                         @{candidateOverview.username}
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-3 text-xs">
-                      <div className="p-2.5 bg-white border border-[#E2E8E7] rounded-lg">
-                        <div className="text-[#526362] text-[11px]">Automated Tests</div>
-                        <div className="font-semibold text-[#111919] mt-0.5 flex items-center gap-1.5">
+                      <div className="p-2.5 bg-[var(--color-paper-3)] border border-[var(--color-rule)]">
+                        <div className="text-[var(--color-muted)]">Automated Tests</div>
+                        <div className="font-semibold text-[var(--color-ink)] mt-0.5 flex items-center gap-1.5">
                           {hasTests ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0B4F4A]" />
+                            <CheckCircle2
+                              className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <XCircle className="w-3.5 h-3.5 text-[#526362]" />
+                            <XCircle
+                              className="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0"
+                              aria-hidden="true"
+                            />
                           )}
-                          <span>{hasTests ? `${testFilesCount} Test Files` : 'No Tests Found'}</span>
+                          <span className="tabular-nums">
+                            {hasTests ? `${testFilesCount} Test Files` : 'No Tests Found'}
+                          </span>
                         </div>
                       </div>
-                      <div className="p-2.5 bg-white border border-[#E2E8E7] rounded-lg">
-                        <div className="text-[#526362] text-[11px]">CI/CD Pipeline</div>
-                        <div className="font-semibold text-[#111919] mt-0.5 flex items-center gap-1.5">
+                      <div className="p-2.5 bg-[var(--color-paper-3)] border border-[var(--color-rule)]">
+                        <div className="text-[var(--color-muted)]">CI/CD Pipeline</div>
+                        <div className="font-semibold text-[var(--color-ink)] mt-0.5 flex items-center gap-1.5">
                           {hasCiCd ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0B4F4A]" />
+                            <CheckCircle2
+                              className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <XCircle className="w-3.5 h-3.5 text-[#526362]" />
+                            <XCircle
+                              className="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0"
+                              aria-hidden="true"
+                            />
                           )}
                           <span>{hasCiCd ? 'Automated CI' : 'No CI Config'}</span>
                         </div>
                       </div>
-                      <div className="p-2.5 bg-white border border-[#E2E8E7] rounded-lg">
-                        <div className="text-[#526362] text-[11px]">Type Strictness</div>
-                        <div className="font-semibold text-[#111919] mt-0.5 flex items-center gap-1.5">
+                      <div className="p-2.5 bg-[var(--color-paper-3)] border border-[var(--color-rule)]">
+                        <div className="text-[var(--color-muted)]">Type Strictness</div>
+                        <div className="font-semibold text-[var(--color-ink)] mt-0.5 flex items-center gap-1.5">
                           {hasTypes ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0B4F4A]" />
+                            <CheckCircle2
+                              className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <XCircle className="w-3.5 h-3.5 text-[#526362]" />
+                            <XCircle
+                              className="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0"
+                              aria-hidden="true"
+                            />
                           )}
                           <span>{hasTypes ? 'Strict Types' : 'Dynamic / Untyped'}</span>
                         </div>
                       </div>
-                      <div className="p-2.5 bg-white border border-[#E2E8E7] rounded-lg">
-                        <div className="text-[#526362] text-[11px]">Container Config</div>
-                        <div className="font-semibold text-[#111919] mt-0.5 flex items-center gap-1.5">
+                      <div className="p-2.5 bg-[var(--color-paper-3)] border border-[var(--color-rule)]">
+                        <div className="text-[var(--color-muted)]">Container Config</div>
+                        <div className="font-semibold text-[var(--color-ink)] mt-0.5 flex items-center gap-1.5">
                           {hasContainer ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0B4F4A]" />
+                            <CheckCircle2
+                              className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <XCircle className="w-3.5 h-3.5 text-[#526362]" />
+                            <XCircle
+                              className="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0"
+                              aria-hidden="true"
+                            />
                           )}
                           <span>{hasContainer ? 'Docker / Compose' : 'No Containers'}</span>
                         </div>
                       </div>
                     </div>
-                    <div className="text-[11px] text-[#526362] pt-2 border-t border-[#E2E8E7]">
-                      {candidateOverview.originalReposCount} original repos analyzed · {candidateOverview.forkedReposCount} forks isolated
+                    <div className="text-xs text-[var(--color-muted)] pt-2 border-t border-[var(--color-rule)] tabular-nums">
+                      {candidateOverview.originalReposCount} original repos analyzed |{' '}
+                      {candidateOverview.forkedReposCount} forks isolated
                     </div>
                   </div>
                 </div>
 
-                {/* 3. Visual Report Navigation Tabs */}
-                <div className="border-b border-[#E2E8E7] bg-[#F8F9F8] px-4 rounded-xl flex items-center gap-3 overflow-x-auto">
+                {/* 3. Report Navigation Tabs */}
+                <div className="border-b-2 border-[var(--color-ink)] flex flex-wrap items-center gap-2 overflow-x-auto pb-2">
                   {[
-                    { id: 'visual-dashboard', label: 'Visual Scorecard & Matrix', icon: LayoutDashboard },
-                    { id: 'requirements', label: `Requirement Audit (${matchReport.requirementEvaluations.length})`, icon: BarChart3 },
-                    { id: 'interview', label: `Interview Guide (${matchReport.recruiterAssessment.interviewQuestions.length})`, icon: HelpCircle },
+                    {
+                      id: 'visual-dashboard',
+                      label: 'Scorecard & Skill Matrix',
+                      icon: LayoutDashboard,
+                    },
+                    {
+                      id: 'requirements',
+                      label: `Requirements (${matchReport.requirementEvaluations.length})`,
+                      icon: BarChart3,
+                    },
+                    {
+                      id: 'interview',
+                      label: `Interview Guide (${matchReport.recruiterAssessment.interviewQuestions.length})`,
+                      icon: HelpCircle,
+                    },
                     { id: 'tech-tree', label: 'Architecture & Rigor', icon: Layers },
                   ].map((tab) => {
                     const IconComp = tab.icon;
@@ -900,79 +933,79 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                         key={tab.id}
                         type="button"
                         onClick={() => setReportViewTab(tab.id as any)}
-                        className={`py-3 px-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap inline-flex items-center gap-2 ${
-                          isActive
-                            ? 'border-[#0B4F4A] text-[#0B4F4A]'
-                            : 'border-transparent text-[#526362] hover:text-[#111919]'
+                        className={`wv-cell px-3.5 py-2 text-xs whitespace-nowrap inline-flex items-center gap-2 ${
+                          isActive ? 'wv-cell--active' : ''
                         }`}
                       >
-                        <IconComp className="w-3.5 h-3.5" />
-                        <span>{tab.label}</span>
+                        <IconComp className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span className="tabular-nums">{tab.label}</span>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* 4. Tab 1: Visual Scorecard & Matrix (Visual Primary) */}
+                {/* 4. Tab 1: Visual Scorecard & Matrix */}
                 {reportViewTab === 'visual-dashboard' && (
                   <div className="space-y-8">
-                    {/* Visual Requirement Fulfillment Matrix Grid */}
                     <div className="space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                          <h3 className="text-base font-bold text-[#111919]">
+                          <h3 className="text-base font-extrabold text-[var(--color-ink)]">
                             Job Requirement Evidence Matrix
                           </h3>
-                          <p className="text-xs text-[#526362]">
-                            Deterministic comparison of candidate code evidence against each job requirement
+                          <p className="text-xs text-[var(--color-muted)]">
+                            Deterministic comparison of candidate code evidence against each job
+                            requirement
                           </p>
                         </div>
-                        <span className="text-xs font-mono text-[#0B4F4A] bg-[#EEF6F5] px-2.5 py-1 rounded-md font-semibold">
-                          {strongReqs} Strong · {partialReqs} Partial · {missingReqs} Gaps
+                        <span className="wv-badge-ink tabular-nums">
+                          {strongReqs} Strong | {partialReqs} Partial | {missingReqs} Gaps
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {matchReport.requirementEvaluations.map((req) => {
-                          const isStrong = req.evidenceState === 'Strong supporting evidence';
-                          const isPartial = req.evidenceState === 'Partial supporting evidence';
+                          const isStrong =
+                            req.evidenceState === 'Strong supporting evidence';
+                          const isPartial =
+                            req.evidenceState === 'Partial supporting evidence';
                           return (
                             <div
                               key={`${req.requirementType}_${req.skillName}`}
-                              className={`p-4 rounded-xl border flex flex-col justify-between gap-3 transition-all ${
+                              className={`p-4 border-2 flex flex-col justify-between gap-3 ${
                                 isStrong
-                                  ? 'bg-[#EEF6F5]/50 border-[#C5DDD9]'
+                                  ? 'bg-[var(--color-paper-3)] border-[var(--color-ink)]'
                                   : isPartial
-                                  ? 'bg-[#FBF7EE]/60 border-[#F3E3C3]'
-                                  : 'bg-[#F8F9F8] border-[#E2E8E7]'
+                                  ? 'bg-[var(--color-warn-paper)] border-[var(--color-ink)]'
+                                  : 'bg-[var(--color-paper-2)] border-[var(--color-rule)]'
                               }`}
                             >
                               <div className="space-y-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <span
-                                    className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded ${
+                                    className={
                                       req.requirementType === 'Required'
-                                        ? 'bg-[#0B4F4A] text-white'
-                                        : 'bg-[#E2E8E7] text-[#263333]'
-                                    }`}
+                                        ? 'wv-badge-ink'
+                                        : 'px-2 py-0.5 text-xs font-medium bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-ink-2)]'
+                                    }
                                   >
                                     {req.requirementType}
                                   </span>
                                   <span
                                     className={`text-xs font-semibold inline-flex items-center gap-1 ${
                                       isStrong
-                                        ? 'text-[#0B4F4A]'
+                                        ? 'text-[var(--color-success)]'
                                         : isPartial
-                                        ? 'text-[#D97706]'
-                                        : 'text-[#526362]'
+                                        ? 'text-[var(--color-ink)]'
+                                        : 'text-[var(--color-muted)]'
                                     }`}
                                   >
                                     {isStrong ? (
-                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     ) : isPartial ? (
-                                      <AlertTriangle className="w-3.5 h-3.5" />
+                                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                                     ) : (
-                                      <XCircle className="w-3.5 h-3.5" />
+                                      <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                                     )}
                                     <span>
                                       {isStrong ? 'Strong' : isPartial ? 'Partial' : 'Missing'}
@@ -981,16 +1014,16 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                                 </div>
 
                                 <div>
-                                  <h4 className="text-base font-bold text-[#111919]">
+                                  <h4 className="text-base font-extrabold text-[var(--color-ink)]">
                                     {req.skillName}
                                   </h4>
-                                  <p className="text-xs text-[#526362] line-clamp-2 mt-1 leading-relaxed">
+                                  <p className="text-xs text-[var(--color-ink-2)] line-clamp-2 mt-1 leading-relaxed">
                                     {req.explanation}
                                   </p>
                                 </div>
                               </div>
 
-                              <div className="space-y-2 pt-2 border-t border-[#E2E8E7]/70">
+                              <div className="space-y-2 pt-2 border-t border-[var(--color-rule)]">
                                 <EvidenceMeterBar
                                   label="Evidence Score"
                                   score={req.skillEvidenceScore}
@@ -998,18 +1031,22 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                                   tone={isStrong ? 'teal' : isPartial ? 'amber' : 'neutral'}
                                   showValue={true}
                                 />
-                                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[#526362]">
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-muted)]">
                                   {req.supportingRepos.slice(0, 2).map((sr) => (
                                     <span
                                       key={sr.repoName}
-                                      className="px-2 py-0.5 bg-white border border-[#CBD5D4] rounded text-[#0B4F4A] inline-flex items-center gap-1"
+                                      className="px-2 py-0.5 bg-[var(--color-paper-3)] border border-[var(--color-rule)] text-[var(--color-ink)] inline-flex items-center gap-1 tabular-nums"
                                     >
-                                      <FolderGit2 className="w-3 h-3" />
-                                      <span>{sr.repoName} ({sr.attributedCommitsCount}c)</span>
+                                      <FolderGit2 className="w-3 h-3" aria-hidden="true" />
+                                      <span>
+                                        {sr.repoName} ({sr.attributedCommitsCount}c)
+                                      </span>
                                     </span>
                                   ))}
                                   {req.supportingRepos.length === 0 && (
-                                    <span className="text-[#839594]">No public repos</span>
+                                    <span className="text-[var(--color-muted)]">
+                                      No public repos
+                                    </span>
                                   )}
                                 </div>
                               </div>
@@ -1021,7 +1058,7 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
 
                     {/* Tech Stack Distribution Bar */}
                     {candidateTechItems.length > 0 && (
-                      <div className="p-5 bg-[#F8F9F8] border border-[#E2E8E7] rounded-xl space-y-3">
+                      <div className="wv-well p-5 space-y-3">
                         <TechStackDistributionBar
                           items={candidateTechItems}
                           title="Candidate Technology Distribution (Evaluated Repositories)"
@@ -1029,21 +1066,24 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                       </div>
                     )}
 
-                    {/* Visual Strengths vs Gaps Comparison Cards */}
+                    {/* Strengths vs Gaps Comparison Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Strengths Card */}
-                      <div className="p-5 bg-[#EEF6F5]/60 border border-[#C5DDD9] rounded-xl space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-bold text-[#0B4F4A] flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-[#0B4F4A]" />
+                      <div className="p-5 bg-[var(--color-success-paper)] border-2 border-[var(--color-success)] space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-sm font-extrabold text-[var(--color-success)] flex items-center gap-2">
+                            <CheckCircle2
+                              className="w-4 h-4 text-[var(--color-success)] shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Verified Technical Strengths</span>
                           </h4>
-                          <span className="text-[11px] font-mono font-semibold text-[#0B4F4A] bg-white px-2 py-0.5 rounded border border-[#C5DDD9]">
+                          <span className="wv-badge-ink tabular-nums">
                             {matchReport.recruiterAssessment.strengths.length} verified
                           </span>
                         </div>
                         {matchReport.recruiterAssessment.strengths.length === 0 ? (
-                          <p className="text-xs text-[#526362]">
+                          <p className="text-xs text-[var(--color-muted)]">
                             No strong multi-signal matches were identified.
                           </p>
                         ) : (
@@ -1051,11 +1091,12 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                             {matchReport.recruiterAssessment.strengths.map((str, idx) => (
                               <div
                                 key={idx}
-                                className="p-3 bg-white border border-[#D3E5E2] rounded-lg text-xs text-[#263333] flex items-start gap-2.5 leading-relaxed"
+                                className="p-3 bg-[var(--color-paper-3)] border border-[var(--color-success)] text-xs text-[var(--color-ink)] flex items-start gap-2.5 leading-relaxed"
                               >
-                                <span className="w-5 h-5 rounded-full bg-[#EEF6F5] text-[#0B4F4A] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                                  ✓
-                                </span>
+                                <Check
+                                  className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0 mt-0.5"
+                                  aria-hidden="true"
+                                />
                                 <div>{str}</div>
                               </div>
                             ))}
@@ -1064,30 +1105,35 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                       </div>
 
                       {/* Gaps & Limitations Card */}
-                      <div className="p-5 bg-[#FBF7EE]/60 border border-[#F3E3C3] rounded-xl space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-bold text-[#B45309] flex items-center gap-2">
-                            <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                      <div className="p-5 bg-[var(--color-warn-paper)] border-2 border-[var(--color-ink)] space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-sm font-extrabold text-[var(--color-ink)] flex items-center gap-2">
+                            <AlertTriangle
+                              className="w-4 h-4 text-[var(--color-ink)] shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Evidence Gaps &amp; Verification Limitations</span>
                           </h4>
-                          <span className="text-[11px] font-mono font-semibold text-[#B45309] bg-white px-2 py-0.5 rounded border border-[#F3E3C3]">
+                          <span className="wv-badge-amber tabular-nums">
                             {matchReport.recruiterAssessment.gapsAndConcerns.length} flagged
                           </span>
                         </div>
                         {matchReport.recruiterAssessment.gapsAndConcerns.length === 0 ? (
-                          <div className="p-3 bg-white border border-[#E2E8E7] rounded-lg text-xs text-[#0B4F4A]">
-                            All required technical qualifications have supporting public repository evidence.
+                          <div className="p-3 bg-[var(--color-paper-3)] border border-[var(--color-rule)] text-xs text-[var(--color-success)]">
+                            All required technical qualifications have supporting public repository
+                            evidence.
                           </div>
                         ) : (
                           <div className="space-y-2">
                             {matchReport.recruiterAssessment.gapsAndConcerns.map((gap, idx) => (
                               <div
                                 key={idx}
-                                className="p-3 bg-white border border-[#F3E3C3] rounded-lg text-xs text-[#263333] flex items-start gap-2.5 leading-relaxed"
+                                className="p-3 bg-[var(--color-paper-3)] border border-[var(--color-ink)] text-xs text-[var(--color-ink)] flex items-start gap-2.5 leading-relaxed"
                               >
-                                <span className="w-5 h-5 rounded-full bg-[#FEF3C7] text-[#D97706] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                                  !
-                                </span>
+                                <AlertTriangle
+                                  className="w-3.5 h-3.5 text-[var(--color-ink)] shrink-0 mt-0.5"
+                                  aria-hidden="true"
+                                />
                                 <div>{gap}</div>
                               </div>
                             ))}
@@ -1101,16 +1147,16 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                 {/* 5. Tab 2: Detailed Requirement Audit */}
                 {reportViewTab === 'requirements' && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-[#111919]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-extrabold text-[var(--color-ink)]">
                         Detailed Source Breakdown &amp; Attribution Files
                       </h3>
-                      <span className="text-xs text-[#526362]">
+                      <span className="text-xs text-[var(--color-muted)]">
                         Click any requirement to expand supporting commits and source trees
                       </span>
                     </div>
 
-                    <div className="divide-y divide-[#E2E8E7]">
+                    <div className="divide-y-2 divide-[var(--color-rule)]">
                       {matchReport.requirementEvaluations.map((req) => {
                         const rowKey = `${req.requirementType}_${req.skillName}`;
                         const isExpanded = expandedRequirement === rowKey;
@@ -1122,19 +1168,19 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                               className="w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                             >
                               <div className="flex flex-wrap items-center gap-3">
-                                <span className="text-sm font-semibold text-[#111919] group-hover:text-[#0B4F4A]">
+                                <span className="text-sm font-extrabold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
                                   {req.skillName}
                                 </span>
-                                <span className="text-xs font-mono text-[#526362]">
+                                <span className="text-xs text-[var(--color-muted)]">
                                   {req.requirementType}
                                 </span>
                                 <span
                                   className={`text-xs ${
                                     req.evidenceState === 'Strong supporting evidence'
-                                      ? 'text-[#0B4F4A] font-semibold'
+                                      ? 'text-[var(--color-success)] font-semibold'
                                       : req.evidenceState === 'Partial supporting evidence'
-                                      ? 'text-[#B45309] font-medium'
-                                      : 'text-[#526362]'
+                                      ? 'text-[var(--color-accent)] font-semibold'
+                                      : 'text-[var(--color-muted)]'
                                   }`}
                                 >
                                   {req.evidenceState}
@@ -1150,20 +1196,26 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                                     showValue={false}
                                   />
                                 </div>
-                                <span className="text-xs font-mono font-semibold tabular-nums text-[#111919] w-12 text-right">
+                                <span className="text-xs font-extrabold tabular-nums text-[var(--color-ink)] w-14 text-right">
                                   {req.skillEvidenceScore}/100
                                 </span>
                                 {isExpanded ? (
-                                  <ChevronUp className="w-4 h-4 text-[#526362]" />
+                                  <ChevronUp
+                                    className="w-4 h-4 text-[var(--color-muted)]"
+                                    aria-hidden="true"
+                                  />
                                 ) : (
-                                  <ChevronDown className="w-4 h-4 text-[#526362]" />
+                                  <ChevronDown
+                                    className="w-4 h-4 text-[var(--color-muted)]"
+                                    aria-hidden="true"
+                                  />
                                 )}
                               </div>
                             </button>
 
                             {isExpanded && (
-                              <div className="mt-3 pt-3 border-t border-[#E2E8E7] text-xs space-y-2.5 bg-[#F8F9F8] p-4 rounded-xl">
-                                <p className="text-[#263333] leading-relaxed">
+                              <div className="mt-3 pt-3 text-xs space-y-2.5 wv-well p-4">
+                                <p className="text-[var(--color-ink-2)] leading-relaxed">
                                   {req.explanation}
                                 </p>
 
@@ -1176,19 +1228,24 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                                         href={sr.htmlUrl}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-mono text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                                        className="text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
                                       >
-                                        <FolderGit2 className="w-3.5 h-3.5" />
+                                        <FolderGit2 className="w-3.5 h-3.5" aria-hidden="true" />
                                         <span>
                                           {sr.repoName}{' '}
-                                          <span className="opacity-80">
-                                            ({sr.matchingFilesCount > 0
-                                              ? `${sr.matchingFilesCount} code ${sr.matchingFilesCount === 1 ? 'file' : 'files'}`
+                                          <span className="tabular-nums text-[var(--color-muted)]">
+                                            (
+                                            {sr.matchingFilesCount > 0
+                                              ? `${sr.matchingFilesCount} code ${
+                                                  sr.matchingFilesCount === 1 ? 'file' : 'files'
+                                                }`
                                               : '0 code files'}
-                                            , {sr.attributedCommitsCount} {sr.attributedCommitsCount === 1 ? 'commit' : 'commits'})
+                                            , {sr.attributedCommitsCount}{' '}
+                                            {sr.attributedCommitsCount === 1 ? 'commit' : 'commits'}
+                                            )
                                           </span>
                                         </span>
-                                        <ExternalLink className="w-3 h-3" />
+                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                                       </a>
                                     ))}
                                     {req.supportingCommits.slice(0, 3).map((sc) => (
@@ -1197,9 +1254,12 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                                         href={sc.htmlUrl}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-mono text-[#263333] hover:text-[#0B4F4A] hover:underline inline-flex items-center gap-1"
+                                        className="text-[var(--color-ink-2)] hover:text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
                                       >
-                                        <GitCommit className="w-3.5 h-3.5 text-[#188078]" />
+                                        <GitCommit
+                                          className="w-3.5 h-3.5 text-[var(--color-success)]"
+                                          aria-hidden="true"
+                                        />
                                         <span>
                                           {sc.shortSha}: {sc.message.slice(0, 48)}
                                         </span>
@@ -1216,19 +1276,20 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                   </div>
                 )}
 
-                {/* 6. Tab 3: Commit-Grounded Interview Guide (Visual Prompt Cards) */}
+                {/* 6. Tab 3: Commit-Grounded Interview Guide */}
                 {reportViewTab === 'interview' && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-base font-bold text-[#111919]">
+                        <h3 className="text-base font-extrabold text-[var(--color-ink)]">
                           Commit-Grounded Technical Interview Guide
                         </h3>
-                        <p className="text-xs text-[#526362]">
-                          Interview questions dynamically grounded in the candidate's actual commits, architectural decisions, and observed code gaps.
+                        <p className="text-xs text-[var(--color-muted)]">
+                          Interview questions dynamically grounded in the candidate’s actual commits,
+                          architectural decisions, and observed code gaps.
                         </p>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-[#0B4F4A] bg-[#EEF6F5] px-2.5 py-1 rounded-md">
+                      <span className="wv-badge-ink tabular-nums">
                         {matchReport.recruiterAssessment.interviewQuestions.length} questions
                       </span>
                     </div>
@@ -1237,49 +1298,48 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                       {matchReport.recruiterAssessment.interviewQuestions.map((q, idx) => {
                         const isCopied = copiedQuestionId === q.id;
                         return (
-                          <div
-                            key={q.id}
-                            className="p-5 bg-[#F8F9F8] border border-[#E2E8E7] hover:border-[#CBD5D4] rounded-xl space-y-3 transition-all"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-bold text-[#0B4F4A] bg-[#EEF6F5] border border-[#C5DDD9] px-2 py-0.5 rounded">
-                                  Q{idx + 1}
-                                </span>
-                                <span className="text-xs font-semibold text-[#111919]">
+                          <div key={q.id} className="wv-well p-5 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="wv-badge-ink tabular-nums">Q{idx + 1}</span>
+                                <span className="text-xs font-extrabold text-[var(--color-ink)]">
                                   {q.topic}
                                 </span>
-                                <span className="text-xs text-[#CBD5D4]">·</span>
-                                <span className="text-xs font-mono text-[#526362]">
-                                  {q.targetRepoOrSkill}
+                                <span className="text-xs text-[var(--color-muted)]">
+                                  / {q.targetRepoOrSkill}
                                 </span>
                               </div>
 
                               <button
                                 type="button"
                                 onClick={() => handleCopyQuestion(q.question, q.id)}
-                                className="px-2.5 py-1 text-[11px] font-medium text-[#0B4F4A] bg-white border border-[#CBD5D4] hover:bg-[#EEF6F5] rounded-md transition-colors inline-flex items-center gap-1.5 shrink-0"
+                                className="wv-btn wv-btn--compact shrink-0"
                               >
                                 {isCopied ? (
                                   <>
-                                    <Check className="w-3 h-3 text-[#0B4F4A]" />
+                                    <Check
+                                      className="w-3 h-3 text-[var(--color-success)]"
+                                      aria-hidden="true"
+                                    />
                                     <span>Copied</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Copy className="w-3 h-3" />
+                                    <Copy className="w-3 h-3" aria-hidden="true" />
                                     <span>Copy Prompt</span>
                                   </>
                                 )}
                               </button>
                             </div>
 
-                            <p className="text-base font-semibold text-[#111919] leading-snug">
+                            <p className="text-base font-semibold text-[var(--color-ink)] leading-snug">
                               “{q.question}”
                             </p>
 
-                            <div className="p-3 bg-white border border-[#E2E8E7] rounded-lg text-xs text-[#526362] flex items-start gap-2">
-                              <span className="font-semibold text-[#0B4F4A] shrink-0">Motivating Evidence:</span>
+                            <div className="p-3 bg-[var(--color-paper-3)] border border-[var(--color-rule)] text-xs text-[var(--color-ink-2)] flex items-start gap-2">
+                              <span className="font-semibold text-[var(--color-accent)] shrink-0">
+                                Motivating Evidence:
+                              </span>
                               <span className="leading-relaxed">{q.motivatingEvidence}</span>
                             </div>
                           </div>
@@ -1293,11 +1353,12 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                 {reportViewTab === 'tech-tree' && (
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-base font-bold text-[#111919] mb-1">
+                      <h3 className="text-base font-extrabold text-[var(--color-ink)] mb-1">
                         Repository Engineering Rigor Signals
                       </h3>
-                      <p className="text-xs text-[#526362]">
-                        Automated inspection of testing frameworks, CI/CD pipelines, containerization, and configuration integrity
+                      <p className="text-xs text-[var(--color-muted)]">
+                        Automated inspection of testing frameworks, CI/CD pipelines,
+                        containerization, and configuration integrity
                       </p>
                     </div>
 
@@ -1307,7 +1368,16 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
                       hasCiCd={hasCiCd}
                       hasContainer={hasContainer}
                       hasTypes={hasTypes}
-                      manifestsCount={repos.reduce((acc, r) => acc + (r.meaningfulFilePaths.some((f) => /package\.json|pyproject|cargo|go\.mod/i.test(f)) ? 1 : 0), 0)}
+                      manifestsCount={repos.reduce(
+                        (acc, r) =>
+                          acc +
+                          (r.meaningfulFilePaths.some((f) =>
+                            /package\.json|pyproject|cargo|go\.mod/i.test(f)
+                          )
+                            ? 1
+                            : 0),
+                        0
+                      )}
                     />
 
                     <AuthorshipAttributionGauge
@@ -1319,50 +1389,50 @@ export const RecruiterAssessmentView: React.FC<RecruiterAssessmentViewProps> = (
 
                     {/* Repository List with Attribution */}
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-sm font-semibold text-[#111919]">
+                      <h4 className="text-sm font-extrabold text-[var(--color-ink)] tabular-nums">
                         Analyzed Repositories ({repos.length})
                       </h4>
-                      <div className="divide-y divide-[#E2E8E7] border border-[#E2E8E7] rounded-xl overflow-hidden bg-white text-xs">
+                      <div className="divide-y-2 divide-[var(--color-rule)] border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] text-xs">
                         {repos.map((r) => (
                           <div
                             key={r.name}
-                            className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8F9F8] transition-colors"
+                            className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--color-paper-2)] transition-colors"
                           >
                             <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono font-bold text-[#111919]">{r.name}</span>
-                                <span
-                                  className={`text-[10px] font-mono px-2 py-0.5 rounded font-semibold ${
-                                    r.isFork
-                                      ? 'bg-[#FBF7EE] text-[#B45309]'
-                                      : 'bg-[#EEF6F5] text-[#0B4F4A]'
-                                  }`}
-                                >
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-extrabold text-[var(--color-ink)]">
+                                  {r.name}
+                                </span>
+                                <span className={r.isFork ? 'wv-badge-amber' : 'wv-badge-ink'}>
                                   {r.isFork ? 'Fork (Isolated)' : 'Original Repo'}
                                 </span>
                                 {r.primaryLanguage && (
-                                  <span className="text-[#526362]">· {r.primaryLanguage}</span>
+                                  <span className="text-[var(--color-muted)]">
+                                    / {r.primaryLanguage}
+                                  </span>
                                 )}
                               </div>
-                              <p className="text-[#526362] line-clamp-1">
+                              <p className="text-[var(--color-muted)] line-clamp-1">
                                 {r.description || 'No description provided.'}
                               </p>
                             </div>
-                            <div className="flex items-center gap-4 text-right font-mono shrink-0">
+                            <div className="flex items-center gap-4 text-right shrink-0">
                               <div>
-                                <div className="font-bold text-[#0B4F4A]">
+                                <div className="font-extrabold tabular-nums text-[var(--color-accent)]">
                                   {r.candidateAttributedCommits} / {r.commits.length}
                                 </div>
-                                <div className="text-[10px] text-[#526362]">attributed commits</div>
+                                <div className="text-xs text-[var(--color-muted)]">
+                                  attributed commits
+                                </div>
                               </div>
                               <a
                                 href={r.htmlUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="px-2.5 py-1 text-xs text-[#0B4F4A] hover:bg-[#EEF6F5] border border-[#C5DDD9] rounded-md inline-flex items-center gap-1"
+                                className="wv-btn wv-btn--compact"
                               >
                                 <span>Code</span>
-                                <ExternalLink className="w-3 h-3" />
+                                <ExternalLink className="w-3 h-3" aria-hidden="true" />
                               </a>
                             </div>
                           </div>
